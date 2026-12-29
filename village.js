@@ -287,11 +287,9 @@
 
   function pledgeList() { return remotePledges || localPledges(); }
 
-  // الإجمالي بيتحسب من التعهدات المؤكدة بس (والمستلمة)، والقيد العكسي بيقلل الإجمالي
+  // الإجمالي بيجمع كل التعهدات (مؤكدة وغير مؤكدة)، والقيد العكسي بمبلغ سالب بيقلل الإجمالي
   function pledgeTotal(list) {
     return (list || pledgeList()).reduce(function (s, p) {
-      var st = p.status || 'pending';
-      if (st !== 'confirmed' && st !== 'received') return s;
       return s + (Number(p.amount) || 0);
     }, 0);
   }
@@ -321,7 +319,7 @@
         '<span>الهدف: ' + (tgt ? money(tgt) : esc(c.target_note ? 'لسه ما اتحددش' : '—')) + '</span>' +
         '<span>فاضل: ' + (left === null ? '—' : money(left)) + '</span>' +
       '</div>' +
-      '<p class="v-meter__note">العداد بيعد تعهدات مؤكدة بس، والفلوس بتتسلم في الواقع.</p>' +
+      '<p class="v-meter__note">العداد بيعد كل التعهدات اللي أهل البلد كتبوها، والفلوس بتتسلم في الواقع.</p>' +
     '</div>';
   }
 
