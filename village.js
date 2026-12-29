@@ -40,6 +40,20 @@
   function money(n) { return num(n) + ' ج.م'; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  // سجلات التجربة (الاسم بيبدأ بـ«اختبار») بتتشال من العرض ومن العداد، وبتفضل في فايرستور.
+  function isTestRec(o) {
+    if (!o) return false;
+    var vals = [o.name, o.by, o.title];
+    for (var i = 0; i < vals.length; i++) {
+      var v = String(vals[i] === null || vals[i] === undefined ? '' : vals[i]).trim();
+      if (v.indexOf('اختبار') === 0) return true;
+    }
+    return false;
+  }
+  function liveOnly(list) {
+    return (list || []).filter(function (o) { return !isTestRec(o); });
+  }
+
   function dtxt(iso) {
     if (!iso) return '';
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -289,7 +303,7 @@
 
   // الإجمالي بيجمع كل التعهدات (مؤكدة وغير مؤكدة)، والقيد العكسي بمبلغ سالب بيقلل الإجمالي
   function pledgeTotal(list) {
-    return (list || pledgeList()).reduce(function (s, p) {
+    return liveOnly(list || pledgeList()).reduce(function (s, p) {
       return s + (Number(p.amount) || 0);
     }, 0);
   }
@@ -362,7 +376,7 @@
 
   function sewagePane() {
     var d = data.sewage || {};
-    var list = read(K.sewage, []);
+    var list = liveOnly(read(K.sewage, []));
     var rows = list.slice().reverse().map(function (r) {
       var st = r.status === 'fixed' ? 'اتحل' : (r.status === 'seen' ? 'اتشاف' : 'مفتوح');
       var cls = r.status === 'fixed' ? 'chip chip--ok' : (r.status === 'seen' ? 'chip' : 'chip chip--warn');
@@ -443,7 +457,7 @@
 
   function pledgesPane() {
     var c = data.campaign || {};
-    var list = pledgeList().slice().reverse();
+    var list = liveOnly(pledgeList()).slice().reverse();
     var total = pledgeTotal(list);
     var tgt = target();
     var left = tgt ? Math.max(0, tgt - total) : null;
@@ -492,7 +506,7 @@
 
   function bridesPane() {
     var d = data.brides || {};
-    var list = read(K.brides, []).slice().reverse();
+    var list = liveOnly(read(K.brides, [])).slice().reverse();
     var rows = list.map(function (b) {
       return '<div class="item">' +
         '<div class="item-top"><strong>' + esc(b.kind) + '</strong><span class="chip chip--ok">مساهمة عينية</span></div>' +
@@ -525,7 +539,7 @@
     var d = data.renewal || {};
     var base = (d.items || []).slice();
     var extra = read(K.renew, []);
-    var all = base.concat(extra);
+    var all = liveOnly(base.concat(extra));
     var st = d.statuses || {};
 
     var rows = all.map(function (r) {

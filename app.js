@@ -102,6 +102,13 @@ const ICONS = {
 
 const svg = (name, cls) => '<svg viewBox="0 0 24 24" class="' + (cls || '') + '" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 
+// سجلات التجربة (الاسم بيبدأ بـ«اختبار») مش بتتعرض ومش بتتحسب.
+const isTestRec = (o) => {
+  if (!o) return false;
+  return [o.name, o.by, o.title].some(v => String(v === null || v === undefined ? '' : v).trim().indexOf('اختبار') === 0);
+};
+const liveOnly = (list) => (list || []).filter(o => !isTestRec(o));
+
 /* ---------------- small components ---------------- */
 
 function noteBox(text) {
@@ -257,7 +264,7 @@ async function pricesPane() {
 }
 
 function requestsPane() {
-  const list = store.read(KEYS.requests, []);
+  const list = liveOnly(store.read(KEYS.requests, []));
   const LABEL = { 'needs-workers': 'محتاج عمال', 'has-combine': 'عندي كومباين فاضي' };
 
   const items = list.slice().sort((a, b) => b.ts - a.ts).map(r =>
@@ -331,7 +338,7 @@ async function sehaPane() {
 
 async function donorsPane() {
   const d = await get('health');
-  const list = store.read(KEYS.donors, []);
+  const list = liveOnly(store.read(KEYS.donors, []));
   const filtered = state.blood === 'all' ? list : list.filter(x => x.blood === state.blood);
 
   const chips = '<div class="chips-scroll">' +
