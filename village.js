@@ -68,9 +68,100 @@
       return v === null || v === undefined ? fb : v;
     } catch (e) { return fb; }
   }
-  function write(k, v) {
+  function saveLocal(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; }
     catch (e) { return false; }
+  }
+
+  /* ---------- مزامنة أقسام القرية مع Firestore (زي الطلبات) ---------- */
+  var FS_COL = {};
+  FS_COL[K.sewage] = 'issues';
+  FS_COL[K.pledge] = 'pledges';
+  FS_COL[K.brides] = 'inkind';
+  FS_COL[K.renew] = 'needs';
+  var SYNCING = false;
+
+  function write(k, v) {
+    var ok = saveLocal(k, v);
+    if (!SYNCING) fsPush(k, v);
+    return ok;
+  }
+
+  function fsUrl() {
+    var c = fbCfg();
+    return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(c.projectId) + '/databases/(default)/documents/';
+  }
+
+  function mapOut(o) {
+    var c = {};
+    Object.keys(o).forEach(function (k) {
+      if (o[k] === undefined || o[k] === null || k === 'local') return;
+      var nk = k === 'problem' ? 'details' : k === 'title' ? 'details' : k === 'by' ? 'name' : k;
+      c[nk] = o[k];
+    });
+    return c;
+  }
+
+  function mapIn(key, x) {
+    if (key === K.sewage && x.details && !x.problem) { x.problem = x.details; delete x.details; }
+    if (key === K.renew) {
+      if (x.details && !x.title) { x.title = x.details; delete x.details; }
+      if (x.name && !x.by) { x.by = x.name; }
+    }
+    return x;
+  }
+
+  function toFS(o) {
+    var f = {};
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (v === undefined || v === null) return;
+      if (typeof v === 'number') f[k] = { integerValue: String(Math.round(v)) };
+      else if (typeof v === 'boolean') f[k] = { booleanValue: v };
+      else f[k] = { stringValue: String(v) };
+    });
+    return f;
+  }
+
+  function fsPush(key, list) {
+    var col = FS_COL[key];
+    if (!col || !list || !list.length) return;
+    var done = read(key + '.synced', []);
+    var seen = {};
+    done.forEach(function (x) { if (x) seen[x] = 1; });
+    list.forEach(function (it) {
+      if (!it || !it.id || seen[it.id]) return;
+      if (typeof it.ts !== 'number') it.ts = Date.now();
+      var body = { fields: toFS(mapOut(it)) };
+      var url = fsUrl() + col + '?documentId=' + encodeURIComponent(String(it.id).replace(/[^A-Za-z0-9_-]/g, '')) + '&key=' + encodeURIComponent(fbCfg().apiKey);
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) {
+          if (!r.ok) throw new Error('write ' + r.status);
+          var s2 = read(key + '.synced', []);
+          s2.push(it.id);
+          saveLocal(key + '.synced', s2);
+        })
+        .catch(function () { toast('مش قادرين نوصل للسيرفر دلوقتي — اتسجل على جهازك بس', true); });
+    });
+  }
+
+  function fsPull(key) {
+    var col = FS_COL[key];
+    if (!col) return Promise.resolve();
+    return fetch(fsUrl() + col + '?pageSize=300&key=' + encodeURIComponent(fbCfg().apiKey))
+      .then(function (r) { if (!r.ok) throw new Error('read ' + r.status); return r.json(); })
+      .then(function (j) {
+        var rem = (j.documents || []).map(fromFS).map(function (x) { return mapIn(key, x); });
+        var loc = read(key, []);
+        var byId = {};
+        rem.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+        loc.forEach(function (x) { if (x && x.id && !byId[x.id]) byId[x.id] = x; });
+        var out = Object.keys(byId).map(function (k) { return byId[k]; });
+        SYNCING = true;
+        saveLocal(key, out);
+        SYNCING = false;
+      })
+      .catch(function () { /* offline: نكمل باللي على الجهاز */ });
   }
 
   function toast(msg, warn) {
@@ -646,7 +737,7 @@
   });
 
   function boot() {
-    load().then(function () {
+    Promise.all([load()].concat(Object.keys(FS_COL).map(function (k) { return fsPull(k); }))).then(function () {
       return refreshMeter();
     }).then(function () {
       if (isVillage()) { render(); guard(); }
