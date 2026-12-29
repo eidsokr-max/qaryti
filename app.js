@@ -12,7 +12,6 @@ const FILES = {
   agriculture: 'data-agriculture.json',
   health: 'data-health.json',
   drugs: 'data-drugs.json',
-  scrap: 'data-scrap.json',
   numbers: 'data-numbers.json',
   places: 'data-places.json',
   season: 'data-season.json'
@@ -29,8 +28,7 @@ const state = {
   site: null,
   route: 'home',
   tab: { fadan: 'prices', seha: 'donors' },
-  blood: 'all',
-  photo: null
+  blood: 'all'
 };
 
 /* ---------------- utils ---------------- */
@@ -189,7 +187,7 @@ function viewHome(site) {
   const cards = [
     ['fadan', 'wheat', 'الفدان', 'أسعار النهاردة، طلبات العمال والكومباين، ومشاكل الزراعة وحلولها.', 'أسعار + 10 حلول'],
     ['seha', 'heart', 'صحة البلد', 'سجل متبرعي الدم، دليل المستشفيات والإسعاف، ودليل الأدوية.', 'دم + دليل'],
-    ['kanz', 'box', 'كنز البيت', 'خردة البيت بتتجمع وتتباع حملة واحدة، والفلوس بترجع لأهلها.', 'حملة مفتوحة']
+    ['village', 'box', 'خدمات القرية', 'بلاغات الصرف، دار المناسبات، التعهدات، تجهيز العرائس، وإحلال وتجديد.', '٥ خدمات']
   ];
 
   return '' +
@@ -199,7 +197,7 @@ function viewHome(site) {
     '<p>' + esc(site.home.lead) + '</p>' +
     '<div class="hero-actions">' +
       '<a class="btn btn--gold" href="#/fadan">شوف أسعار النهاردة</a>' +
-      '<a class="btn btn--ghost" href="#/kanz">كنز البيت</a>' +
+      '<a class="btn btn--ghost" href="#/village">خدمات القرية</a>' +
     '</div>' +
   '</section>' +
   '<div class="cards">' + cards.map(([routeName, icon, title, desc, chip]) =>
@@ -216,7 +214,7 @@ function viewHome(site) {
     '<div class="small muted" style="margin-top:8px">كل رقم في التطبيق جنبه مصدره وتاريخه. اللي لسه ما اتأكدش مكتوب جنبه «لازم تأكيد».</div>' +
   '</div>' +
   noteBox('الطلبات وتسجيلات الدم بتتحفظ على <strong>جهازك انت</strong> في النسخة الأولى. النسخة اللي بعدها هتوصل كل البلد.') +
-  sourcesBox({ sources: site.sources, disclaimer: 'التطبيق ده خدمة أهلية لصان الحجر القبلية. البيانات للاسترشاد، والمرجع الرسمي هو الجهة اللي مكتوبة جنب كل معلومة.' });
+  sourcesBox({ sources: site.sources, disclaimer: 'التطبيق ده خدمة أهلية لأهل الاتحاد. البيانات للاسترشاد، والمرجع الرسمي هو الجهة اللي مكتوبة جنب كل معلومة.' });
 }
 
 async function fadanPane() {
@@ -284,7 +282,7 @@ function requestsPane() {
       '</div>' +
       '<div class="field"><label for="rq-name">اسمك</label><input id="rq-name" name="name" type="text" autocomplete="name" placeholder="مثال: محمود من العزبة"></div>' +
       '<div class="field"><label for="rq-phone">رقم الموبايل</label><input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="hint">الرقم ده اللي الناس هتكلم عليه.</span></div>' +
-      '<div class="field"><label for="rq-area">المنطقة / العزبة</label><input id="rq-area" name="area" type="text" placeholder="مثال: صان الحجر القبلية"></div>' +
+      '<div class="field"><label for="rq-area">المنطقة / العزبة</label><input id="rq-area" name="area" type="text" placeholder="مثال: الاتحاد"></div>' +
       '<div class="field"><label for="rq-details">تفاصيل الطلب</label><textarea id="rq-details" name="details" placeholder="مثال: محتاج 5 عمال لمدة 3 أيام لحصاد الطماطم، الأجر باليوم."></textarea></div>' +
       '<button class="btn btn--primary btn--block" type="submit">انشر الطلب</button>' +
     '</form>' +
@@ -358,7 +356,7 @@ async function donorsPane() {
           '<input type="radio" id="bt' + i + '" name="blood" value="' + esc(t) + '"><label for="bt' + i + '"><bdi dir="ltr">' + esc(t) + '</bdi></label>'
         ).join('') + '</div>' +
       '</div>' +
-      '<div class="field"><label for="dn-area">المنطقة</label><input id="dn-area" name="area" type="text" placeholder="مثال: صان الحجر القبلية"></div>' +
+      '<div class="field"><label for="dn-area">المنطقة</label><input id="dn-area" name="area" type="text" placeholder="مثال: الاتحاد"></div>' +
       '<div class="field"><label for="dn-phone">رقم الموبايل</label><input id="dn-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>' +
       '<label class="check"><input type="checkbox" name="consent" value="1"><span>' + esc(d.blood.consent) + '</span></label>' +
       '<button class="btn btn--primary btn--block" type="submit">سجّلني في السجل</button>' +
@@ -514,67 +512,6 @@ async function drugsPane() {
     });
 }
 
-async function kanzPane() {
-  const d = await get('scrap');
-  const c = d.campaign;
-  const list = store.read(KEYS.scrap, []);
-  const total = list.reduce((s, x) => s + (Number(x.kg) || 0), 0);
-  const pct = Math.min(100, Math.round((total / (c.targetKg || 1)) * 100));
-
-  const items = list.slice().sort((a, b) => b.ts - a.ts).map(x => {
-    const t = d.types.find(y => y.id === x.type);
-    return '<article class="item">' +
-      '<div class="item-top"><span class="chip chip--type">' + esc(t ? t.label : x.type) + '</span><span class="tiny muted">' + esc(ago(x.ts)) + '</span></div>' +
-      '<h4>' + esc(x.name) + (x.area ? ' — ' + esc(x.area) : '') + '</h4>' +
-      '<p>حوالي <strong>' + fmtNum(x.kg) + ' كيلو</strong>' + (x.note ? ' — ' + esc(x.note) : '') + '</p>' +
-      (x.photo ? '<img class="item-photo" src="' + x.photo + '" alt="صورة الخردة اللي اتسجلت" loading="lazy">' : '') +
-      '<div class="item-foot"><a class="call" href="' + telHref(x.phone) + '">' + svg('phone') + esc(x.phone) + '</a>' +
-      '<button type="button" class="btn btn--sm btn--outline" data-del="scrap:' + esc(x.id) + '">حذف</button></div>' +
-    '</article>';
-  }).join('');
-
-  return '<div class="progress-card">' +
-      '<h3>' + esc(c.title) + '</h3>' +
-      '<p class="lead">' + esc(c.lead) + '</p>' +
-      '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="bar-legend"><span>متسجل: <bdi>' + fmtNum(total) + '</bdi> كيلو</span><span>الهدف: <bdi>' + fmtNum(c.targetKg) + '</bdi> كيلو</span></div>' +
-      '<div class="kpi">' +
-        '<div><b>' + (c.pricePerKg ? fmtNum(c.pricePerKg) + ' ج' : 'لسه') + '</b><span>سعر الكيلو</span></div>' +
-        '<div><b>' + list.length + '</b><span>بيوت سجلت</span></div>' +
-        '<div><b>' + pct + '%</b><span>من الحملة</span></div>' +
-      '</div>' +
-      '<p class="small" style="margin:12px 0 0;color:rgba(255,255,255,.8)">' + esc(c.priceNote) + '</p>' +
-    '</div>' +
-    noteBox('التسجيل هنا بيتحفظ على <strong>جهازك انت</strong> في النسخة الأولى.') +
-    '<form class="card stack" data-form="scrap" novalidate style="margin-top:12px">' +
-      '<div class="field"><label for="sc-type">نوع الخردة</label><select id="sc-type" name="type">' +
-        d.types.map(t => '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>').join('') + '</select></div>' +
-      '<div class="field"><label for="sc-kg">الكيلو التقريبي</label><input id="sc-kg" name="kg" type="number" inputmode="decimal" min="1" step="1" placeholder="مثال: 25"></div>' +
-      '<div class="field"><span class="field-label">صورة (اختياري)</span>' +
-        '<div class="upload">' +
-          '<input id="sc-photo" class="sr-only" type="file" accept="image/*" data-photo="scrap">' +
-          '<label for="sc-photo" class="btn btn--outline btn--sm">اختار صورة</label>' +
-          '<span class="upload-name" id="sc-file-name">مفيش صورة</span>' +
-          '<img id="sc-prev" class="upload-prev" alt="" hidden>' +
-        '</div>' +
-        '<span class="hint">الصورة بتتصغر على جهازك قبل الحفظ.</span></div>' +
-      '<div class="field"><label for="sc-name">اسمك</label><input id="sc-name" name="name" type="text"></div>' +
-      '<div class="field"><label for="sc-area">المنطقة</label><input id="sc-area" name="area" type="text" placeholder="مثال: العزبة الشرقية"></div>' +
-      '<div class="field"><label for="sc-phone">رقم الموبايل</label><input id="sc-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
-      '<div class="field"><label for="sc-note">ملاحظة (اختياري)</label><input id="sc-note" name="note" type="text" placeholder="مثال: متاح بعد العصر"></div>' +
-      '<button class="btn btn--primary btn--block" type="submit">سجّل اللي عندي</button>' +
-    '</form>' +
-    '<h3 class="list-title">اللي متسجل (' + list.length + ')</h3>' +
-    (list.length ? '<div class="stack">' + items + '</div>' : emptyBox('مفيش حاجة متسجلة لسه', 'سجّل اللي عندك من خردة، والحملة بتكبر لما البلد كلها تشترك.')) +
-    '<div class="card" style="margin-top:14px"><h4 style="margin:0 0 8px;color:var(--green-900)">الحملة ماشية إزاي</h4>' +
-      '<ol class="steps">' + d.steps.map(s => '<li><strong>' + esc(s.t) + '</strong> — ' + esc(s.d) + '</li>').join('') + '</ol></div>' +
-    sourcesBox({
-      updated: d.updated,
-      sources: [{ name: 'بيانات الحملة مكتوبة بإدارة التطبيق — سعر الكيلو هيتسجل من تاجر معتمد بتاريخه' }],
-      disclaimer: state.site.disclaimers.kanz
-    });
-}
-
 /* ---------------- router ---------------- */
 
 let lastRoute = null;
@@ -585,7 +522,7 @@ async function route() {
   const raw = (location.hash || '#/home').replace(/^#\/?/, '');
   const segs = (raw.split('?')[0] || 'home').split('/').filter(Boolean);
   const name = segs[0] || 'home';
-  const known = ['home', 'fadan', 'seha', 'kanz'];
+  const known = ['home', 'fadan', 'seha'];
   state.route = known.indexOf(name) >= 0 ? name : 'home';
   const TABS = { fadan: ['prices', 'requests', 'agri', 'season'], seha: ['donors', 'numbers', 'places', 'drugs'] };
   if (segs[1] && TABS[state.route] && TABS[state.route].indexOf(segs[1]) >= 0) state.tab[state.route] = segs[1];
@@ -600,7 +537,7 @@ async function route() {
       state.site = await get('site');
       const stamp = document.getElementById('topStamp');
       if (stamp) stamp.textContent = 'تحديث ' + fmtDate(state.site.updated);
-      document.title = 'قريتي — خدمات أهل صان الحجر';
+      document.title = 'قريتي — خدمات أهل الاتحاد';
     }
 
     let html = '';
@@ -619,14 +556,10 @@ async function route() {
         '<div id="pane">' + (await sehaPane()) + '</div>';
       document.title = 'صحة البلد — قريتي';
     } else {
-      html = '<section class="section-head"><p class="eyebrow">باب ٣</p><h2>كنز البيت</h2>' +
-        '<p>حملة تجميع الخردة: البيت يسجل، والعربية تلف البلد مرة واحدة.</p></section>' +
-        '<div id="pane">' + (await kanzPane()) + '</div>';
-      document.title = 'كنز البيت — قريتي';
+      html = viewHome(state.site);
     }
 
     main.innerHTML = html;
-    state.photo = null;
     if (lastRoute !== state.route) {
       window.scrollTo(0, 0);
       lastRoute = state.route;
@@ -690,63 +623,6 @@ function handleDonor(form) {
   return false;
 }
 
-function handleScrap(form) {
-  clearErrors(form);
-  const type = val(form, 'type');
-  const kg = Number(val(form, 'kg'));
-  const name = val(form, 'name');
-  const area = val(form, 'area');
-  const phone = val(form, 'phone');
-  const note = val(form, 'note');
-
-  if (!type) return fail(form, 'type', 'اختار نوع الخردة.');
-  if (!kg || kg <= 0) return fail(form, 'kg', 'اكتب الكيلو التقريبي (رقم أكبر من صفر).');
-  if (name.length < 2) return fail(form, 'name', 'اكتب اسمك.');
-  if (!checkPhone(phone)) return fail(form, 'phone', 'اكتب رقم موبايل صحيح (11 رقم).');
-
-  const entry = { id: uid(), type, kg: Math.round(kg), name, area, phone, note, photo: state.photo || null, ts: Date.now() };
-  const list = store.read(KEYS.scrap, []);
-  list.push(entry);
-  let ok = store.write(KEYS.scrap, list);
-  let dropped = false;
-  if (!ok && entry.photo) {
-    entry.photo = null;
-    dropped = true;
-    ok = store.write(KEYS.scrap, list);
-  }
-  if (!ok) { toast('مش قادرين نحفظ على الجهاز. جرّب تاني.', true); return false; }
-  toast(dropped ? 'اتسجل بدون صورة (المساحة امتلت على الجهاز)' : 'اتسجل. شكرًا يا ' + name, dropped);
-  route();
-  return false;
-}
-
-/* ---------------- photo shrink ---------------- */
-
-async function shrinkImage(file, maxSide, quality) {
-  const dataUrl = await new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(fr.result);
-    fr.onerror = () => reject(new Error('read failed'));
-    fr.readAsDataURL(file);
-  });
-
-  const img = await new Promise((resolve, reject) => {
-    const im = new Image();
-    im.onload = () => resolve(im);
-    im.onerror = () => reject(new Error('decode failed'));
-    im.src = dataUrl;
-  });
-
-  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-  const w = Math.max(1, Math.round(img.width * scale));
-  const h = Math.max(1, Math.round(img.height * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0, w, h);
-  return canvas.toDataURL('image/jpeg', quality || 0.72);
-}
-
 /* ---------------- events ---------------- */
 
 document.addEventListener('click', (e) => {
@@ -773,7 +649,7 @@ document.addEventListener('click', (e) => {
     const parts = del.dataset.del.split(':');
     const kind = parts[0];
     const id = parts.slice(1).join(':');
-    const key = kind === 'request' ? KEYS.requests : kind === 'donor' ? KEYS.donors : KEYS.scrap;
+    const key = kind === 'request' ? KEYS.requests : KEYS.donors;
     store.write(key, store.read(key, []).filter(x => x.id !== id));
     toast('اتحذف');
     route();
@@ -794,7 +670,6 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   if (form.dataset.form === 'request') handleRequest(form);
   else if (form.dataset.form === 'donor') handleDonor(form);
-  else if (form.dataset.form === 'scrap') handleScrap(form);
 });
 
 document.addEventListener('input', (e) => {
@@ -809,25 +684,6 @@ document.addEventListener('input', (e) => {
   });
   const empty = document.getElementById('medEmpty');
   if (empty) empty.hidden = shown > 0;
-});
-
-document.addEventListener('change', async (e) => {
-  const input = e.target.closest('[data-photo="scrap"]');
-  if (!input) return;
-  const file = input.files && input.files[0];
-  if (!file) return;
-  if (!/^image\//.test(file.type)) { toast('اختار صورة بس', true); return; }
-  if (file.size > 12 * 1024 * 1024) { toast('الصورة كبيرة جدًا (أقصى 12 ميجا)', true); return; }
-  try {
-    const small = await shrinkImage(file, 900, 0.72);
-    state.photo = small;
-    const prev = document.getElementById('sc-prev');
-    if (prev) { prev.src = small; prev.hidden = false; }
-    const nm = document.getElementById('sc-file-name');
-    if (nm) nm.textContent = file.name.length > 22 ? file.name.slice(0, 20) + '…' : file.name;
-  } catch (err) {
-    toast('مش قادرين نقرا الصورة دي', true);
-  }
 });
 
 window.addEventListener('hashchange', route);

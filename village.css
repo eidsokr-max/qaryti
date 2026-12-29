@@ -1,0 +1,132 @@
+/* =========================================================
+   قريتي — أنماط باب «خدمات القرية» وعداد التعهدات
+   ملف مستقل، بيتحمّل بعد style.css
+   ========================================================= */
+
+/* ---------- عداد التعهدات تحت الهيدر ---------- */
+
+.v-meter {
+  background: linear-gradient(160deg, var(--green-900), var(--green-700));
+  color: #fff;
+  padding: 10px 16px 11px;
+  border-bottom: 1px solid rgba(6, 43, 30, .25);
+  box-shadow: 0 8px 18px -18px rgba(10, 59, 42, .9);
+}
+
+.v-meter__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.v-meter__ico {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .14);
+  display: grid; place-items: center;
+}
+.v-meter__ico svg {
+  width: 17px; height: 17px;
+  fill: none; stroke: var(--gold-pale); stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.v-meter__txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.v-meter__txt b { font-size: .86rem; font-weight: 900; }
+.v-meter__txt small { font-size: .66rem; color: rgba(255, 255, 255, .72); }
+
+.v-meter__sum {
+  margin-inline-start: auto;
+  font-size: 1.02rem; font-weight: 900;
+  color: var(--gold-pale);
+  white-space: nowrap;
+}
+.v-meter__sum i { font-size: .64rem; font-style: normal; font-weight: 800; opacity: .85; }
+
+.v-bar {
+  height: 7px; margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+  overflow: hidden;
+}
+.v-bar > span {
+  display: block; height: 100%; width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), #F0D488);
+  transition: width .4s ease;
+}
+
+.v-meter__legend {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin-top: 6px;
+  font-size: .68rem; font-weight: 700;
+  color: rgba(255, 255, 255, .84);
+}
+.v-meter__note {
+  margin: 5px 0 0;
+  font-size: .64rem;
+  color: rgba(255, 255, 255, .68);
+}
+
+/* ---------- تابات الباب ---------- */
+
+.v-tabs button { font-size: .78rem; }
+
+/* ---------- مراحل / قوائم ---------- */
+
+.v-stages {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.v-stage {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.v-stage__top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.v-stage__top strong { font-size: .92rem; color: var(--green-900); }
+.v-stage__nums {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  margin-top: 6px;
+  font-size: .76rem; font-weight: 700; color: var(--muted);
+}
+
+.v-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- صور ---------- */
+
+.v-photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.v-photos figure { margin: 0; }
+.v-photos img {
+  width: 100%; height: auto; display: block;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+/* ---------- ملاحظة جوه الكارت الأخضر ---------- */
+
+.v-cardnote {
+  margin: 10px 0 0;
+  font-size: .72rem; line-height: 1.6;
+  color: rgba(255, 255, 255, .84);
+  background: rgba(255, 255, 255, .09);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+@media (min-width: 720px) {
+  .v-meter { padding: 12px 24px 13px; }
+  .v-photos { grid-template-columns: repeat(3, 1fr); }
+}
