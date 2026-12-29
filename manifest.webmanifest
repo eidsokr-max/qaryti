@@ -1,0 +1,15 @@
+{
+  "name": "قريتي — خدمات أهل صان الحجر",
+  "short_name": "قريتي",
+  "description": "أسعار الحاصلات، طلبات العمال والكومباين، متبرعي الدم، دليل المستشفيات، وأسعار الأدوية لأهل صان الحجر القبلية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F1E3",
+  "theme_color": "#0A3B2A",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

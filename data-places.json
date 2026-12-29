@@ -1,0 +1,116 @@
+{
+ "updated": "2026-12-29",
+ "section": "places",
+ "places": [
+  {
+   "id": "place-agri-dir",
+   "name": "مديرية الزراعة بالشرقية",
+   "service": "إرشاد، مكافحة، تقاوي، أسمدة، تسويق",
+   "address": "ش مجمع المصالح — حي ثان الزقازيق",
+   "phone": "055 2302230 / 055 2303025",
+   "hours": null,
+   "status": "verified_official",
+   "source": "http://sharkia.gov.eg/modiriat/Agriculture/default.aspx"
+  },
+  {
+   "id": "place-supply-dir",
+   "name": "مديرية التموين والتجارة الداخلية بالشرقية",
+   "service": "مكتب تموين، بطاقات، مخابز",
+   "address": "حي الصيادين — مدينة الزقازيق",
+   "phone": "055 2303181",
+   "hours": null,
+   "status": "verified_official",
+   "source": "http://sharkia.gov.eg/modiriat/Supply/default.aspx"
+  },
+  {
+   "id": "place-vet-dir",
+   "name": "مديرية الطب البيطري بالشرقية",
+   "service": "تحصين، علاج مواشي، قوافل بيطرية",
+   "address": "ش اللواء عبد العزيز علي — الزقازيق (بجوار مبنى المحافظة)",
+   "phone": "055 2303984 / 055 2307698",
+   "hours": null,
+   "status": "verified_official",
+   "source": "http://sharkia.gov.eg/modiriat/vet/default.aspx"
+  },
+  {
+   "id": "place-blood",
+   "name": "بنك الدم الرئيسي بالزقازيق",
+   "service": "تبرع/توفير دم",
+   "address": "مستشفى الزقازيق العام",
+   "phone": "055 2305036",
+   "hours": null,
+   "status": "verified_official",
+   "source": "http://www.sharkia.gov.eg/services/Health_services/Blood%20bank.aspx"
+  },
+  {
+   "id": "place-blood-near",
+   "name": "بنك الدم بمستشفى أبو كبير (تخزين)",
+   "service": "تخزين دم — أقرب لشمال الشرقية",
+   "address": "مستشفى أبو كبير المركزي",
+   "phone": "055 3510137",
+   "hours": null,
+   "status": "verified_official",
+   "source": "http://www.sharkia.gov.eg/services/Health_services/Blood%20bank.aspx"
+  },
+  {
+   "id": "place-health-admin",
+   "name": "الإدارة الصحية بصان الحجر",
+   "service": "وحدات طب الأسرة، تطعيمات، صحة أولية",
+   "address": "صان الحجر",
+   "phone": null,
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "https://www.newsroom.info/306956"
+  },
+  {
+   "id": "place-hospital-near",
+   "name": "مستشفى الحسينية المركزي",
+   "service": "طوارئ ومستشفى مركزي",
+   "address": "ش المعهد الديني — الحسينية",
+   "phone": "055 2776420 / 055 2776160",
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "https://3enwany.com/Item/100863/"
+  },
+  {
+   "id": "place-notary",
+   "name": "الشهر العقاري والتوثيق",
+   "service": "تسجيل عقود، توكيلات",
+   "address": "صان الحجر: فرع مؤقت تحت المناقشة (نوفمبر 2026) — أقرب مكتب دائم: الزقازيق",
+   "phone": null,
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "https://www.elbalad.news/7180198"
+  },
+  {
+   "id": "place-coop",
+   "name": "الجمعية الزراعية",
+   "service": "كارت الفلاح، تقاوي، سماد مدعم، حصر الحيازات",
+   "address": "مقر الجمعية بقريتك",
+   "phone": null,
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "—"
+  },
+  {
+   "id": "place-police",
+   "name": "مركز شرطة صان الحجر",
+   "service": "بلاغات",
+   "address": "صان الحجر",
+   "phone": "122",
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "https://www.elnabaa.net/1086936/"
+  },
+  {
+   "id": "place-vet-unit",
+   "name": "الوحدة البيطرية",
+   "service": "تحصين وعلاج المواشي",
+   "address": "قريتك/المركز",
+   "phone": null,
+   "hours": null,
+   "status": "needs_confirmation",
+   "source": "https://gate.ahram.org.eg/News/5608758.aspx"
+  }
+ ]
+}
