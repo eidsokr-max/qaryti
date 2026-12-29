@@ -373,8 +373,10 @@ async function donorsPane() {
 const NUM_ORDER = ['طوارئ', 'مرافق', 'صحة', 'دم', 'أمن', 'خدمات', 'حكومة', 'زراعة', 'تموين', 'بيطري'];
 
 function firstPhone(s) {
-  const m = String(s || '').match(/\d[\d\s]{5,}/);
-  return m ? m[0].replace(/\s+/g, '') : '';
+  const m = String(s || '').match(/\d[\d\s-]{1,}/);
+  if (!m) return '';
+  const digits = m[0].replace(/[^\d]/g, '');
+  return digits.length >= 2 ? digits : '';
 }
 
 function statusChip(status) {
@@ -549,7 +551,12 @@ async function kanzPane() {
         d.types.map(t => '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label for="sc-kg">الكيلو التقريبي</label><input id="sc-kg" name="kg" type="number" inputmode="decimal" min="1" step="1" placeholder="مثال: 25"></div>' +
       '<div class="field"><span class="field-label">صورة (اختياري)</span>' +
-        '<div class="upload"><input id="sc-photo" type="file" accept="image/*" data-photo="scrap"><img id="sc-prev" class="upload-prev" alt="" hidden></div>' +
+        '<div class="upload">' +
+          '<input id="sc-photo" class="sr-only" type="file" accept="image/*" data-photo="scrap">' +
+          '<label for="sc-photo" class="btn btn--outline btn--sm">اختار صورة</label>' +
+          '<span class="upload-name" id="sc-file-name">مفيش صورة</span>' +
+          '<img id="sc-prev" class="upload-prev" alt="" hidden>' +
+        '</div>' +
         '<span class="hint">الصورة بتتصغر على جهازك قبل الحفظ.</span></div>' +
       '<div class="field"><label for="sc-name">اسمك</label><input id="sc-name" name="name" type="text"></div>' +
       '<div class="field"><label for="sc-area">المنطقة</label><input id="sc-area" name="area" type="text" placeholder="مثال: العزبة الشرقية"></div>' +
@@ -569,6 +576,8 @@ async function kanzPane() {
 }
 
 /* ---------------- router ---------------- */
+
+let lastRoute = null;
 
 async function route() {
   const main = document.getElementById('main');
@@ -618,6 +627,10 @@ async function route() {
 
     main.innerHTML = html;
     state.photo = null;
+    if (lastRoute !== state.route) {
+      window.scrollTo(0, 0);
+      lastRoute = state.route;
+    }
   } catch (err) {
     main.innerHTML = '<div class="card center" style="margin-top:20px">' +
       '<h3 style="color:var(--green-900);margin:0 0 6px">مش قادرين نحمل البيانات</h3>' +
@@ -810,6 +823,8 @@ document.addEventListener('change', async (e) => {
     state.photo = small;
     const prev = document.getElementById('sc-prev');
     if (prev) { prev.src = small; prev.hidden = false; }
+    const nm = document.getElementById('sc-file-name');
+    if (nm) nm.textContent = file.name.length > 22 ? file.name.slice(0, 20) + '…' : file.name;
   } catch (err) {
     toast('مش قادرين نقرا الصورة دي', true);
   }

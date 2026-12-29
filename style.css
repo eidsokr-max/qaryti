@@ -371,7 +371,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   border: 1.5px dashed rgba(10, 59, 42, .28);
   border-radius: 13px; padding: 12px; background: #fff;
 }
-.upload input[type="file"] { font-family: inherit; font-size: .82rem; width: 100%; }
 .upload-prev { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
 
 /* ---------- lists / items ---------- */
@@ -641,3 +640,18 @@ details.agri[open] > summary { border-bottom: 1px dashed rgba(10, 59, 42, .16); 
 .num-right .call { padding: 6px 11px; font-size: .8rem; }
 .place-phone { font-weight: 800; font-size: .86rem; color: var(--green-800); }
 .agri-p { margin: 0; font-size: .86rem; line-height: 1.7; color: #3B4A43; }
+
+/* ---------- polish: hidden file input, upload row, compact number rows ---------- */
+
+.sr-only, .upload input.sr-only {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.upload { flex-wrap: wrap; }
+.upload-name { font-size: .8rem; color: var(--muted); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .num-row { grid-template-columns: 1fr; }
+  .num-right { flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .num-right .call { padding: 6px 12px; }
+}
