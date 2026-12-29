@@ -102,10 +102,10 @@ const ICONS = {
 
 const svg = (name, cls) => '<svg viewBox="0 0 24 24" class="' + (cls || '') + '" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 
-// سجلات التجربة (الاسم بيبدأ بـ«اختبار») مش بتتعرض ومش بتتحسب.
+// سجلات التجربة (الاسم فيه «اختبار») مش بتتعرض ومش بتتحسب.
 const isTestRec = (o) => {
   if (!o) return false;
-  return [o.name, o.by, o.title].some(v => String(v === null || v === undefined ? '' : v).trim().indexOf('اختبار') === 0);
+  return [o.name, o.by, o.title].some(v => String(v === null || v === undefined ? '' : v).trim().indexOf('اختبار') !== -1);
 };
 const liveOnly = (list) => (list || []).filter(o => !isTestRec(o));
 

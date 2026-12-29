@@ -40,13 +40,13 @@
   function money(n) { return num(n) + ' ج.م'; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  // سجلات التجربة (الاسم بيبدأ بـ«اختبار») بتتشال من العرض ومن العداد، وبتفضل في فايرستور.
+  // سجلات التجربة (الاسم فيه «اختبار») بتتشال من العرض ومن العداد، وبتفضل في فايرستور.
   function isTestRec(o) {
     if (!o) return false;
     var vals = [o.name, o.by, o.title];
     for (var i = 0; i < vals.length; i++) {
       var v = String(vals[i] === null || vals[i] === undefined ? '' : vals[i]).trim();
-      if (v.indexOf('اختبار') === 0) return true;
+      if (v.indexOf('اختبار') !== -1) return true;
     }
     return false;
   }
