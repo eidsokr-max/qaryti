@@ -52,7 +52,7 @@
             if (typeof o !== "function") return;
             window[n] = function () {
       var s = this, a = arguments;
-                    return o.apply(s, a).then(function (h) { return S.on ? fix(h) : h; });
+var r = o.apply(s, a); if (r && r.then) return r.then(function (h) { return S.on ? fix(h) : h; }); return S.on ? fix(r) : r;
             };
       });
       var ot = window.toast;
