@@ -4,6 +4,8 @@ rules_version = '2';
 // 1) الزوار: يقرأوا المجموعات العامة، ويكتبوا سجلات جديدة بحقول محددة وبأطوال محددة.
 // 2) التعديل والمسح: للمالك بس (eidsokr@gmail.com).
 // 3) الأرقام الكاملة في مجموعة private — قراءتها للمالك بس.
+// 4) في issues/pledges/inkind مفيش غير الرقم المقنّع (needs من غير رقم أصلًا)،
+//    والاستثناء donors و requests لأن الغرض منهم الاتصال.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -17,6 +19,10 @@ service cloud.firestore {
     function opt(k, n) { return !(k in d()) || (d()[k] is string && d()[k].size() <= n); }
     function num(k) { return k in d() && d()[k] is number; }
     function fresh() { return num('ts') && d().ts > 1700000000000; }
+    // في المجموعات اللي بتحفظ رقم مقنّع بس: لازم الرقم يطابق النمط ده بالظبط
+    function maskedPhone() {
+      return 'phone' in d() && d().phone is string && d().phone.matches('^0[0-9]{2}[•*]{5}[0-9]{2}$');
+    }
 
     // الطلبات (عمال / كومباين) — الرقم ظاهر لأن الغرض الاتصال
     match /requests/{doc} {
@@ -49,7 +55,7 @@ service cloud.firestore {
     match /issues/{doc} {
       allow read: if true;
       allow create: if only(['id','name','phone','area','details','status','ts'])
-        && str('name', 60) && str('phone', 15) && str('details', 600)
+        && str('name', 60) && maskedPhone() && str('details', 600)
         && opt('area', 60) && opt('status', 20) && opt('id', 60) && fresh();
       allow update, delete: if owner();
     }
@@ -58,7 +64,7 @@ service cloud.firestore {
     match /pledges/{doc} {
       allow read: if true;
       allow create: if only(['id','name','phone','amount','area','note','ts'])
-        && str('name', 60) && str('phone', 15) && num('amount')
+        && str('name', 60) && maskedPhone() && num('amount')
         && d().amount > 0 && d().amount <= 5000000
         && opt('area', 60) && opt('note', 600) && opt('id', 60) && fresh();
       allow update, delete: if owner();
@@ -68,7 +74,7 @@ service cloud.firestore {
     match /inkind/{doc} {
       allow read: if true;
       allow create: if only(['id','name','phone','kind','details','area','ts'])
-        && str('name', 60) && str('phone', 15)
+        && str('name', 60) && maskedPhone()
         && opt('kind', 60) && opt('details', 600) && opt('area', 60) && opt('id', 60) && fresh();
       allow update, delete: if owner();
     }
@@ -77,6 +83,7 @@ service cloud.firestore {
     match /needs/{doc} {
       allow read: if true;
       allow create: if only(['id','details','note','name','status','ts'])
+        && !('phone' in d())
         && str('details', 200)
         && opt('note', 600) && opt('name', 60) && opt('status', 20) && opt('id', 60) && fresh();
       allow update, delete: if owner();

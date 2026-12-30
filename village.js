@@ -221,7 +221,7 @@
   }
   function phoneOk(p) {
     var d = String(p).replace(/[^\d]/g, '');
-    return d.length >= 10 && d.length <= 12;
+    return d.length === 11;   // موبايل مصري: 11 رقم — عشان القناع يبقى 5 نقط بالظبط
   }
 
   /* ---------- الخصوصية: الرقم الكامل مبيظهرش للناس ---------- */
