@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "section": "important_numbers",
  "entries": [
   {
@@ -11,7 +11,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "لأي حالة طوارئ طبية أو حادثة. قول العنوان بالتفصيل: صان الحجر القبلية + اسم الشارع أو علامة مميزة."
   },
   {
    "id": "num-police",
@@ -22,7 +22,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "أي بلاغ أمني عاجل."
   },
   {
    "id": "num-fire",
@@ -33,7 +33,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "حرائق وإنقاذ."
   },
   {
    "id": "num-electric",
@@ -44,7 +44,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "قطع الكهرباء أو عطل في الشبكة."
   },
   {
    "id": "num-water",
@@ -55,7 +55,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "قطع المياه أو عطل في شبكة الشرب."
   },
   {
    "id": "num-gas",
@@ -66,7 +66,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "تسريب غاز أو انقطاع."
   },
   {
    "id": "num-traffic",
@@ -77,7 +77,18 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "حوادث الطرق والزحام."
+  },
+  {
+   "id": "num-critical",
+   "label_ar": "الرعاية الحرجة والعاجلة",
+   "number": "137",
+   "category": "طوارئ",
+   "source_name": "محافظة الشرقية — أرقام الطوارئ (عبر نبض مصر، 25/12/2026)",
+   "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
+   "source_date": "2026-12-25",
+   "status": "verified_official",
+   "note": "لو محتاج نقل حالة حرجة أو عناية عاجلة."
   },
   {
    "id": "num-preventive",
@@ -88,7 +99,7 @@
    "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
    "source_date": "2026",
    "status": "verified_official",
-   "note": null
+   "note": "استشارات الصحة الوقائية والأوبئة."
   },
   {
    "id": "num-consumer",
@@ -264,7 +275,7 @@
    "source_url": "https://www.almasryalyoum.com/news/details/2350815",
    "source_date": "2021-06-11",
    "status": "needs_confirmation",
-   "note": "الأرض اتخصصت 2021؛ آخر متابعة 2025 بتقول المدينة بلا مستشفى. الحالة الحالية غير مؤكدة"
+   "note": "الرقم الرسمي مش منشور — اتصل بـ123 (الإسعاف) أو 122 (النجدة) وهما يوجّهوك."
   },
   {
    "id": "num-health-san",
@@ -275,7 +286,7 @@
    "source_url": "https://www.newsroom.info/306956",
    "source_date": "2026-03-14",
    "status": "needs_confirmation",
-   "note": "الإدارة موجودة وفيه 9 وحدات طب أسرة (2023)؛ الرقم لازم تأكيد"
+   "note": "الرقم الرسمي مش منشور — اتصل بـ123 (الإسعاف) أو 122 (النجدة) وهما يوجّهوك."
   },
   {
    "id": "num-vet-unit",
@@ -286,18 +297,18 @@
    "source_url": "https://gate.ahram.org.eg/News/5608758.aspx",
    "source_date": "2026-05-04",
    "status": "needs_confirmation",
-   "note": "الوحدة موجودة لكن مفيش رقم منشور؛ البديل: مديرية الطب البيطري بالشرقية + قوافل مجانية"
+   "note": "الرقم الرسمي مش منشور — اتصل بمجلس المدينة 055 2990188 أو مديرية الطب البيطري 055 2303984."
   },
   {
    "id": "num-police-san",
    "label_ar": "مركز شرطة صان الحجر",
-   "number": "122",
+   "number": "—",
    "category": "أمن",
    "source_name": "النبأ",
    "source_url": "https://www.elnabaa.net/1086936/",
    "source_date": "2024-11-19",
    "status": "needs_confirmation",
-   "note": "المركز موجود؛ الرقم المباشر غير منشور — استخدم 122"
+   "note": "الرقم المباشر مش منشور — اتصل بـ122 (النجدة) وهي تحوّلك على المركز."
   },
   {
    "id": "num-notary",
@@ -319,7 +330,7 @@
    "source_url": "—",
    "source_date": "—",
    "status": "needs_confirmation",
-   "note": "لكل قرية جمعية؛ الرقم والعنوان من الوحدة المحلية"
+   "note": "الرقم الرسمي مش منشور — اسأل في مجلس المدينة 055 2990188 أو مديرية الزراعة 055 2302230."
   },
   {
    "id": "num-unit",
@@ -330,7 +341,29 @@
    "source_url": "—",
    "source_date": "—",
    "status": "needs_confirmation",
-   "note": "تابعة للإدارة الصحية بصان الحجر؛ الرقم لازم تأكيد"
+   "note": "الرقم الرسمي مش منشور — اتصل بـ123 (الإسعاف) أو 122 (النجدة) وهما يوجّهوك."
+  },
+  {
+   "id": "num-san-city",
+   "label_ar": "مجلس مدينة صان الحجر (الوحدة المحلية)",
+   "number": "055 2990188",
+   "category": "حكومة",
+   "source_name": "البوابة الرسمية لمحافظة الشرقية — صفحة مدينة صان الحجر",
+   "source_url": "https://www.sharkia.gov.eg/",
+   "source_date": "2026",
+   "status": "verified_official",
+   "note": "شارع المجلس. الفاكس: 055 2990166 — لأي ورق أو خدمة محلية محتاجها من الوحدة."
+  },
+  {
+   "id": "num-sh-crisis",
+   "label_ar": "غرفة الأزمات والكوارث بالشرقية",
+   "number": "055 2303458 / 055 2303693",
+   "category": "حكومة",
+   "source_name": "دليل الطوارئ — بوابة محافظة الشرقية",
+   "source_url": "https://projects.sharkia.gov.eg/portal/emergency",
+   "source_date": "2026",
+   "status": "verified_official",
+   "note": "أزمة كبيرة أو كارثة (سيول، حريق كبير، انهيار) لو الأرقام القومية مش كفاية."
   }
  ]
 }

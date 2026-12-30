@@ -236,15 +236,24 @@ async function pricesPane() {
   const d = await get('prices');
   const rows = d.items.map(it => {
     const priced = typeof it.price === 'number';
+    const ranged = typeof it.range === 'string' && it.range;
+    const shown = priced || ranged;
     return '<li class="price-row">' +
-      '<div class="price-name">' + esc(it.label) + '<span class="price-unit">' + esc(it.unit) + '</span></div>' +
+      '<div class="price-name">' + esc(it.label) + '<span class="price-unit">' + esc(it.unit) + '</span>' +
+        (it.detail ? '<span class="tiny muted" style="display:block;margin-top:2px">' + esc(it.detail) + '</span>' : '') +
+      '</div>' +
       '<div class="price-side">' +
         (priced
           ? '<span class="price-val">' + fmtNum(it.price) + ' <small>ج.م</small></span><span class="chip chip--ok">' + esc(it.kind || 'مسجل') + '</span>'
-          : '<span class="price-val" style="color:var(--muted)">—</span><span class="chip chip--empty">لسه</span>') +
+          : ranged
+            ? '<span class="price-val">' + esc(it.range) + ' <small>ج.م</small></span><span class="chip chip--ok">' + esc(it.kind || 'سوق') + '</span>'
+            : '<span class="price-val" style="color:var(--muted)">—</span><span class="chip chip--empty">لسه</span>') +
       '</div>' +
-      (priced && it.sourceName
-        ? '<div class="price-src">' + esc(fmtDate(it.priceDate)) + ' — ' + esc(it.sourceName) + '</div>'
+      (shown && it.sourceName
+        ? '<div class="price-src">' + esc(fmtDate(it.priceDate)) + ' — ' +
+            (it.sourceUrl
+              ? '<a href="' + esc(it.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(it.sourceName) + '</a>'
+              : esc(it.sourceName)) + '</div>'
         : '') +
       '</li>';
   }).join('');
@@ -255,6 +264,9 @@ async function pricesPane() {
         '<p>لوحة أسعار بتتحدث من مصادر مكتوبة، مش أرقام من الدماغ.</p>' +
         '<div class="board-meta"><span class="chip">آخر تحديث: ' + esc(fmtDate(d.updated)) + '</span><span class="chip">' + d.items.length + ' بنود</span></div>' +
       '</div>' +
+      (d.banner
+        ? '<div style="margin:12px 14px 0;padding:10px 12px;border-radius:10px;background:#FDF3DC;color:#7A4E00;font-weight:700;font-size:14px">' + esc(d.banner) + '</div>'
+        : '') +
       '<ul class="price-list">' + rows + '</ul>' +
     '</div>' +
     '<div style="margin-top:12px">' + noteBox(esc(d.note)) + '</div>' +
@@ -430,6 +442,11 @@ async function numbersPane() {
     }).join('') + '</div>' +
     '<div style="margin-top:12px">' + noteBox('الرقم اللي جنبه «لازم تأكيد» معناه إنه من مصدر مش رسمي أو لسه ما اتأكدش من الجهة نفسها — اتصل وجرّب قبل ما تعتمد عليه.') + '</div>' +
     cats.map(group).join('') +
+    '<a class="card" href="https://projects.sharkia.gov.eg/portal/emergency" target="_blank" rel="noopener noreferrer" ' +
+      'style="display:block;margin-top:12px;text-decoration:none;color:inherit">' +
+      '<h4 style="margin:0 0 4px;color:var(--green-900)">دليل الطوارئ الرسمي — بوابة محافظة الشرقية</h4>' +
+      '<p class="small muted" style="margin:0">كل أرقام الطوارئ والجهات من البوابة الرسمية، لو عايز تتأكد بنفسك أو تدور على رقم مش موجود هنا.</p>' +
+    '</a>' +
     sourcesBox({
       updated: d.updated,
       sources: [
