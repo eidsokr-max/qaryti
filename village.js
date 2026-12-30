@@ -153,6 +153,7 @@
       var url = fsUrl() + col + '?documentId=' + encodeURIComponent(String(it.id).replace(/[^A-Za-z0-9_-]/g, '')) + '&key=' + encodeURIComponent(fbCfg().apiKey);
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) {
+          if (r.status === 409) return;   // اتسجل قبل كده — مش خطأ
           if (!r.ok) throw new Error('write ' + r.status);
           var s2 = read(key + '.synced', []);
           s2.push(it.id);
