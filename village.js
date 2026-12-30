@@ -153,12 +153,12 @@
       var url = fsUrl() + col + '?documentId=' + encodeURIComponent(String(it.id).replace(/[^A-Za-z0-9_-]/g, '')) + '&key=' + encodeURIComponent(fbCfg().apiKey);
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) {
-          if (r.status === 409) return;   // اتسجل قبل كده — مش خطأ
-          if (!r.ok) throw new Error('write ' + r.status);
+          // 409 = المستند موجود بالفعل من محاولة سابقة، فمش خطأ
+          if (!r.ok && r.status !== 409) throw new Error('write ' + r.status);
           var s2 = read(key + '.synced', []);
-          s2.push(it.id);
+          if (s2.indexOf(it.id) === -1) s2.push(it.id);
           saveLocal(key + '.synced', s2);
-          if (fullPhone) pushPrivate(col, it, fullPhone).catch(function () { /* الرقم محفوظ على الجهاز */ });
+          if (fullPhone && r.ok) pushPrivate(col, it, fullPhone).catch(function () { /* الرقم محفوظ على الجهاز */ });
         })
         .catch(function () { toast('مش قادرين نوصل للسيرفر دلوقتي — اتسجل على جهازك بس', true); });
     });
