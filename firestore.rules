@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// قريتي — قواعد Firestore
+// 1) الزوار: يقرأوا المجموعات العامة، ويكتبوا سجلات جديدة بحقول محددة وبأطوال محددة.
+// 2) التعديل والمسح: للمالك بس (eidsokr@gmail.com).
+// 3) الأرقام الكاملة في مجموعة private — قراءتها للمالك بس.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function owner() {
+      return request.auth != null && request.auth.token.email == 'eidsokr@gmail.com';
+    }
+    function d() { return request.resource.data; }
+    function only(keys) { return d().keys().hasOnly(keys); }
+    function str(k, n) { return k in d() && d()[k] is string && d()[k].size() > 0 && d()[k].size() <= n; }
+    function opt(k, n) { return !(k in d()) || (d()[k] is string && d()[k].size() <= n); }
+    function num(k) { return k in d() && d()[k] is number; }
+    function fresh() { return num('ts') && d().ts > 1700000000000; }
+
+    // الطلبات (عمال / كومباين) — الرقم ظاهر لأن الغرض الاتصال
+    match /requests/{doc} {
+      allow read: if true;
+      allow create: if only(['id','kind','name','phone','area','details','ts'])
+        && str('name', 60) && str('phone', 15) && str('kind', 40) && str('details', 600)
+        && opt('area', 60) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // متبرعي الدم — الرقم ظاهر بموافقة صريحة في الفورم
+    match /donors/{doc} {
+      allow read: if true;
+      allow create: if only(['id','name','phone','area','blood','ts'])
+        && str('name', 60) && str('phone', 15) && str('blood', 10)
+        && opt('area', 60) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // كنز البيت (خردة)
+    match /scrap/{doc} {
+      allow read: if true;
+      allow create: if only(['id','name','phone','area','kind','weight','ts'])
+        && str('name', 60) && str('phone', 15) && str('kind', 60)
+        && opt('area', 60) && opt('id', 60) && num('weight') && fresh();
+      allow update, delete: if owner();
+    }
+
+    // بلاغات الصرف الصحي — الرقم مقنّع، الكامل في private
+    match /issues/{doc} {
+      allow read: if true;
+      allow create: if only(['id','name','phone','area','details','status','ts'])
+        && str('name', 60) && str('phone', 15) && str('details', 600)
+        && opt('area', 60) && opt('status', 20) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // تعهدات أهل البلد — الرقم مقنّع
+    match /pledges/{doc} {
+      allow read: if true;
+      allow create: if only(['id','name','phone','amount','area','note','ts'])
+        && str('name', 60) && str('phone', 15) && num('amount')
+        && d().amount > 0 && d().amount <= 5000000
+        && opt('area', 60) && opt('note', 600) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // تجهيز العرائس — الرقم مقنّع
+    match /inkind/{doc} {
+      allow read: if true;
+      allow create: if only(['id','name','phone','kind','details','area','ts'])
+        && str('name', 60) && str('phone', 15)
+        && opt('kind', 60) && opt('details', 600) && opt('area', 60) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // احتياجات البلد (إحلال وتجديد) — مفيش أرقام
+    match /needs/{doc} {
+      allow read: if true;
+      allow create: if only(['id','details','note','name','status','ts'])
+        && str('details', 200)
+        && opt('note', 600) && opt('name', 60) && opt('status', 20) && opt('id', 60) && fresh();
+      allow update, delete: if owner();
+    }
+
+    // الأرقام الكاملة — الزوار يكتبوا، والمالك بس يقرأ
+    match /private/{doc} {
+      allow create: if only(['col','recId','name','phone','ts'])
+        && str('col', 30) && str('recId', 60) && str('phone', 15)
+        && opt('name', 60) && fresh();
+      allow read, update, delete: if owner();
+    }
+
+    // باقي المجموعات (أسعار، مصروفات، أدوار، سجل التعديلات) للمالك بس
+    match /{col}/{doc} {
+      allow read, write: if owner();
+    }
+  }
+}

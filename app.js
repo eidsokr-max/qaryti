@@ -364,7 +364,7 @@ async function donorsPane() {
         ).join('') + '</div>' +
       '</div>' +
       '<div class="field"><label for="dn-area">المنطقة</label><input id="dn-area" name="area" type="text" placeholder="مثال: الاتحاد"></div>' +
-      '<div class="field"><label for="dn-phone">رقم الموبايل</label><input id="dn-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label for="dn-phone">رقم الموبايل</label><input id="dn-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="hint">رقمك هيظهر لكل الناس عشان يقدروا يتصلوا بيك.</span></div>' +
       '<label class="check"><input type="checkbox" name="consent" value="1"><span>' + esc(d.blood.consent) + '</span></label>' +
       '<button class="btn btn--primary btn--block" type="submit">سجّلني في السجل</button>' +
     '</form>' +

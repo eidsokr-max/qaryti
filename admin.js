@@ -37,7 +37,8 @@
     donors: 'donors',
     scrap: 'scrap',
     audit: 'audit',
-    roles: 'roles'
+    roles: 'roles',
+    PRIVATE: 'private'
   };
 
 
@@ -336,6 +337,48 @@
     demoSave(db);
   }
 
+  /* ---------- الخصوصية: الأرقام ----------
+     المستند العام فيه رقم مقنّع. الرقم الكامل في مجموعة private
+     (قراءتها للمالك بس) واللوحة بترجع تجيبه وتعرضه للجنة. */
+  var MASKED = {};
+  MASKED[C.reports] = 1;
+  MASKED[C.pledges] = 1;
+  MASKED[C.inkind] = 1;
+  MASKED[C.renewal] = 1;
+
+  function maskPhone(p) {
+    var raw = String(p == null ? '' : p);
+    var dg = raw.replace(/[^\d]/g, '');
+    if (dg.length < 7) return raw;
+    var head = dg.slice(0, 4);
+    var tail = dg.slice(-2);
+    var n = dg.length - 6;
+    if (n < 3) n = 3;
+    var mid = '';
+    for (var i = 0; i < n; i++) mid += '\u2022';
+    return head + mid + tail;
+  }
+
+  var PRIVATE_CACHE = null;
+
+  function privateMap() {
+    if (state.mode === 'demo') return Promise.resolve({});
+    if (PRIVATE_CACHE) return Promise.resolve(PRIVATE_CACHE);
+    return fetch(fbBase() + '/' + encodeURIComponent(C.PRIVATE) + '?pageSize=300', {
+      headers: { Authorization: 'Bearer ' + state.token }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('private ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var m = {};
+      (j.documents || []).map(fromFS).forEach(function (x) {
+        if (x && x.col && x.recId) m[x.col + '_' + x.recId] = x;
+      });
+      PRIVATE_CACHE = m;
+      return m;
+    }).catch(function () { return {}; });
+  }
+
   var DB = {
     list: function (coll) {
       if (state.mode === 'demo') {
@@ -352,7 +395,17 @@
       }).then(function (r) {
         if (!r.ok) throw new Error('read ' + r.status);
         return r.json();
-      }).then(function (j) { return (j.documents || []).map(fromFS); });
+      }).then(function (j) { return (j.documents || []).map(fromFS); })
+        .then(function (rows) {
+          if (!MASKED[coll]) return rows;
+          return privateMap().then(function (m) {
+            rows.forEach(function (r) {
+              var p = m[coll + '_' + r.id];
+              if (p && p.phone) { r.phone = p.phone; r.phoneFromPrivate = true; }
+            });
+            return rows;
+          });
+        });
     },
 
     get: function (coll, id) {
@@ -365,12 +418,30 @@
       }
       return fetch(fbBase() + '/' + encodeURIComponent(coll) + '/' + encodeURIComponent(id), {
         headers: { Authorization: 'Bearer ' + state.token }
-      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j ? fromFS(j) : null; });
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j ? fromFS(j) : null; })
+        .then(function (doc) {
+          if (!doc || !MASKED[coll]) return doc;
+          return privateMap().then(function (m) {
+            var p = m[coll + '_' + doc.id];
+            if (p && p.phone) { doc.phone = p.phone; doc.phoneFromPrivate = true; }
+            return doc;
+          });
+        });
     },
 
     save: function (coll, id, doc) {
       var clean = {};
       Object.keys(doc).forEach(function (k) { if (k !== 'id') clean[k] = doc[k]; });
+      var fullPhone = null;
+      if (MASKED[coll] && clean.phone) {
+        var rawP = String(clean.phone);
+        if (rawP.indexOf('\u2022') >= 0) {
+          clean.phone = rawP;            // رقم مقنّع زي ما هو: منكتبش عليه في private
+        } else {
+          fullPhone = rawP.replace(/[^\d]/g, '') || rawP;
+          clean.phone = maskPhone(rawP);
+        }
+      }
       if (state.mode === 'demo') {
         var db = demoDB();
         db[coll] = db[coll] || {};
@@ -385,6 +456,12 @@
       }).then(function (r) {
         if (!r.ok) throw new Error('write ' + r.status);
         return id;
+      }).then(function (rid) {
+        if (!fullPhone) return rid;
+        PRIVATE_CACHE = null;
+        return DB.save(C.PRIVATE, coll + '_' + rid, {
+          col: coll, recId: rid, name: clean.name || clean.by || '', phone: fullPhone, ts: Date.now()
+        }).catch(function () {}).then(function () { return rid; });
       });
     },
 

@@ -146,7 +146,10 @@
     list.forEach(function (it) {
       if (!it || !it.id || seen[it.id]) return;
       if (typeof it.ts !== 'number') it.ts = Date.now();
-      var body = { fields: toFS(mapOut(it)) };
+      var rec = mapOut(it);
+      var fullPhone = null;
+      if (MASKED[key] && rec.phone) { fullPhone = String(rec.phone); rec.phone = maskPhone(fullPhone); }
+      var body = { fields: toFS(rec) };
       var url = fsUrl() + col + '?documentId=' + encodeURIComponent(String(it.id).replace(/[^A-Za-z0-9_-]/g, '')) + '&key=' + encodeURIComponent(fbCfg().apiKey);
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) {
@@ -154,6 +157,7 @@
           var s2 = read(key + '.synced', []);
           s2.push(it.id);
           saveLocal(key + '.synced', s2);
+          if (fullPhone) pushPrivate(col, it, fullPhone).catch(function () { /* الرقم محفوظ على الجهاز */ });
         })
         .catch(function () { toast('مش قادرين نوصل للسيرفر دلوقتي — اتسجل على جهازك بس', true); });
     });
@@ -217,6 +221,40 @@
   function phoneOk(p) {
     var d = String(p).replace(/[^\d]/g, '');
     return d.length >= 10 && d.length <= 12;
+  }
+
+  /* ---------- الخصوصية: الرقم الكامل مبيظهرش للناس ---------- */
+  // الرقم في المستند العام بيتقنّع، والكامل بيروح مجموعة private (قراءتها للمالك بس)
+  var MASKED = {};
+  MASKED[K.sewage] = 1;
+  MASKED[K.pledge] = 1;
+  MASKED[K.brides] = 1;
+
+  function maskPhone(p) {
+    var raw = String(p == null ? '' : p);
+    var dg = raw.replace(/[^\d]/g, '');
+    if (dg.length < 7) return raw;
+    var head = dg.slice(0, 4);
+    var tail = dg.slice(-2);
+    var n = dg.length - 6;
+    if (n < 3) n = 3;
+    var mid = '';
+    for (var i = 0; i < n; i++) mid += '\u2022';
+    return head + mid + tail;
+  }
+
+  function pushPrivate(col, it, fullPhone) {
+    var pid = (col + '_' + String(it.id)).replace(/[^A-Za-z0-9_-]/g, '');
+    var fields = toFS({
+      col: col,
+      recId: String(it.id),
+      name: String(it.name || it.by || ''),
+      phone: String(fullPhone),
+      ts: (typeof it.ts === 'number' ? it.ts : Date.now())
+    });
+    var url = fsUrl() + 'private?documentId=' + encodeURIComponent(pid) + '&key=' + encodeURIComponent(fbCfg().apiKey);
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields }) })
+      .then(function (r) { if (!r.ok) throw new Error('private ' + r.status); });
   }
 
   function noteBox(text) {
