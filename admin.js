@@ -111,17 +111,6 @@
       statuses: [['pending', 'مستني تأكيد'], ['active', 'متاح'], ['inactive', 'مش متاح']]
     },
     {
-      id: 'scrap', title: 'كنز البيت', coll: C.scrap,
-      fields: [
-        { k: 'name', l: 'الاسم' },
-        { k: 'area', l: 'المنطقة' },
-        { k: 'phone', l: 'الموبايل', type: 'tel' },
-        { k: 'kind', l: 'نوع الخردة' },
-        { k: 'weight', l: 'الوزن (كيلو)', type: 'number' }
-      ],
-      statuses: [['new', 'جديد'], ['confirmed', 'مؤكد'], ['collected', 'اتجمع']]
-    },
-    {
       id: 'expenses', title: 'المصروفات', coll: C.expenses,
       fields: [
         { k: 'type', l: 'النوع', type: 'select', opts: ['مصروف', 'سحب'] },
