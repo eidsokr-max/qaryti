@@ -40,20 +40,6 @@
   function money(n) { return num(n) + ' ج.م'; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  // سجلات التجربة (الاسم فيه «اختبار») بتتشال من العرض ومن العداد، وبتفضل في فايرستور.
-  function isTestRec(o) {
-    if (!o) return false;
-    var vals = [o.name, o.by, o.title];
-    for (var i = 0; i < vals.length; i++) {
-      var v = String(vals[i] === null || vals[i] === undefined ? '' : vals[i]).trim();
-      if (v.indexOf('اختبار') !== -1) return true;
-    }
-    return false;
-  }
-  function liveOnly(list) {
-    return (list || []).filter(function (o) { return !isTestRec(o); });
-  }
-
   function dtxt(iso) {
     if (!iso) return '';
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -154,13 +140,18 @@
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) {
           // 409 = المستند موجود بالفعل من محاولة سابقة، فمش خطأ
-          if (!r.ok && r.status !== 409) throw new Error('write ' + r.status);
+          if (!r.ok && r.status !== 409) throw new Error('reject ' + r.status);
           var s2 = read(key + '.synced', []);
           if (s2.indexOf(it.id) === -1) s2.push(it.id);
           saveLocal(key + '.synced', s2);
           if (fullPhone && r.ok) pushPrivate(col, it, fullPhone).catch(function () { /* الرقم محفوظ على الجهاز */ });
         })
-        .catch(function () { toast('مش قادرين نوصل للسيرفر دلوقتي — اتسجل على جهازك بس', true); });
+        .catch(function (err) {
+          var msg = String(err && err.message || '');
+          // السيرفر بيرفض البيانات لو خرجت عن القواعد (طول، رقم، حقل مش مسموح)
+          if (msg.indexOf('reject ') === 0) toast('السيرفر رفض البيانات (' + msg.slice(7) + ') — راجع الاسم والرقم وطول التفاصيل، والسجل محفوظ على جهازك بس', true);
+          else toast('مش قادرين نوصل للسيرفر دلوقتي — اتسجل على جهازك بس', true);
+        });
     });
   }
 
@@ -342,7 +333,7 @@
 
   // الإجمالي بيجمع كل التعهدات (مؤكدة وغير مؤكدة)، والقيد العكسي بمبلغ سالب بيقلل الإجمالي
   function pledgeTotal(list) {
-    return liveOnly(list || pledgeList()).reduce(function (s, p) {
+    return (list || pledgeList()).reduce(function (s, p) {
       return s + (Number(p.amount) || 0);
     }, 0);
   }
@@ -415,7 +406,7 @@
 
   function sewagePane() {
     var d = data.sewage || {};
-    var list = liveOnly(read(K.sewage, []));
+    var list = read(K.sewage, []);
     var rows = list.slice().reverse().map(function (r) {
       var st = r.status === 'fixed' ? 'اتحل' : (r.status === 'seen' ? 'اتشاف' : 'مفتوح');
       var cls = r.status === 'fixed' ? 'chip chip--ok' : (r.status === 'seen' ? 'chip' : 'chip chip--warn');
@@ -434,10 +425,10 @@
     return noteBox(esc(d.note || '')) +
       '<form class="card stack" data-form="v-sewage" novalidate style="margin-top:12px">' +
         '<h3 class="list-title" style="margin:0">بلّغ عن مشكلة صرف</h3>' +
-        '<div class="field"><label for="v-sw-name">اسمك</label><input id="v-sw-name" name="name" type="text" autocomplete="name"></div>' +
-        '<div class="field"><label for="v-sw-phone">رقم الموبايل</label><input id="v-sw-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></div>' +
-        '<div class="field"><label for="v-sw-area">المنطقة / الشارع</label><input id="v-sw-area" name="area" type="text" placeholder="مثال: شارع المدرسة، العزبة الشرقية"></div>' +
-        '<div class="field"><label for="v-sw-problem">المشكلة</label><textarea id="v-sw-problem" name="problem" rows="3" placeholder="مثال: ماسورة مكسورة في الشارع والمية بتغرق الأرض"></textarea></div>' +
+        '<div class="field"><label for="v-sw-name">اسمك</label><input id="v-sw-name" name="name" type="text" autocomplete="name" maxlength="60"></div>' +
+        '<div class="field"><label for="v-sw-phone">رقم الموبايل</label><input id="v-sw-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11"></div>' +
+        '<div class="field"><label for="v-sw-area">المنطقة / الشارع</label><input id="v-sw-area" name="area" type="text" placeholder="مثال: شارع المدرسة، العزبة الشرقية" maxlength="60"></div>' +
+        '<div class="field"><label for="v-sw-problem">المشكلة</label><textarea id="v-sw-problem" name="problem" rows="3" placeholder="مثال: ماسورة مكسورة في الشارع والمية بتغرق الأرض" maxlength="600"></textarea></div>' +
         '<button class="btn btn--primary btn--block" type="submit">سجّل البلاغ</button>' +
       '</form>' +
       '<h3 class="list-title">البلاغات (' + list.length + ')</h3>' +
@@ -496,7 +487,7 @@
 
   function pledgesPane() {
     var c = data.campaign || {};
-    var list = liveOnly(pledgeList()).slice().reverse();
+    var list = pledgeList().slice().reverse();
     var total = pledgeTotal(list);
     var tgt = target();
     var left = tgt ? Math.max(0, tgt - total) : null;
@@ -529,11 +520,11 @@
       '<form class="card stack" data-form="v-pledge" novalidate style="margin-top:12px">' +
         '<h3 class="list-title" style="margin:0">سجّل تعهدك</h3>' +
         '<p class="small muted" style="margin:0">التعهد مش دفع. بتكتب إنك هتدفع المبلغ للجنة في الواقع.</p>' +
-        '<div class="field"><label for="v-pl-name">اسمك</label><input id="v-pl-name" name="name" type="text" autocomplete="name"></div>' +
-        '<div class="field"><label for="v-pl-phone">رقم الموبايل</label><input id="v-pl-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></div>' +
-        '<div class="field"><label for="v-pl-amount">المبلغ المتعهد بيه (ج.م)</label><input id="v-pl-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: 500"></div>' +
-        '<div class="field"><label for="v-pl-area">المنطقة (اختياري)</label><input id="v-pl-area" name="area" type="text"></div>' +
-        '<div class="field"><label for="v-pl-note">ملاحظة (اختياري)</label><input id="v-pl-note" name="note" type="text" placeholder="مثال: هسلمها للجنة يوم الجمعة"></div>' +
+        '<div class="field"><label for="v-pl-name">اسمك</label><input id="v-pl-name" name="name" type="text" autocomplete="name" maxlength="60"></div>' +
+        '<div class="field"><label for="v-pl-phone">رقم الموبايل</label><input id="v-pl-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11"></div>' +
+        '<div class="field"><label for="v-pl-amount">المبلغ المتعهد بيه (ج.م)</label><input id="v-pl-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: 500" max="5000000"></div>' +
+        '<div class="field"><label for="v-pl-area">المنطقة (اختياري)</label><input id="v-pl-area" name="area" type="text" maxlength="60"></div>' +
+        '<div class="field"><label for="v-pl-note">ملاحظة (اختياري)</label><input id="v-pl-note" name="note" type="text" placeholder="مثال: هسلمها للجنة يوم الجمعة" maxlength="600"></div>' +
         '<label class="check"><input type="checkbox" name="agree" value="1"><span>أنا متعهد أدفع المبلغ ده للجنة في الواقع، وفاهم إن الموقع مبيحصّلش فلوس.</span></label>' +
         '<button class="btn btn--primary btn--block" type="submit">سجّل التعهد</button>' +
       '</form>' +
@@ -545,7 +536,7 @@
 
   function bridesPane() {
     var d = data.brides || {};
-    var list = liveOnly(read(K.brides, [])).slice().reverse();
+    var list = read(K.brides, []).slice().reverse();
     var rows = list.map(function (b) {
       return '<div class="item">' +
         '<div class="item-top"><strong>' + esc(b.kind) + '</strong><span class="chip chip--ok">مساهمة عينية</span></div>' +
@@ -562,11 +553,11 @@
     return noteBox(esc(d.note || '')) +
       '<form class="card stack" data-form="v-bride" novalidate style="margin-top:12px">' +
         '<h3 class="list-title" style="margin:0">ساهم في تجهيز عروسة</h3>' +
-        '<div class="field"><label for="v-br-name">اسمك</label><input id="v-br-name" name="name" type="text" autocomplete="name"></div>' +
-        '<div class="field"><label for="v-br-phone">رقم الموبايل</label><input id="v-br-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></div>' +
+        '<div class="field"><label for="v-br-name">اسمك</label><input id="v-br-name" name="name" type="text" autocomplete="name" maxlength="60"></div>' +
+        '<div class="field"><label for="v-br-phone">رقم الموبايل</label><input id="v-br-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11"></div>' +
         '<div class="field"><label for="v-br-kind">نوع المساهمة</label><select id="v-br-kind" name="kind">' + opts + '</select></div>' +
-        '<div class="field"><label for="v-br-details">التفاصيل</label><input id="v-br-details" name="details" type="text" placeholder="مثال: طقم حلل 5 قطع، جديد"></div>' +
-        '<div class="field"><label for="v-br-area">المنطقة (اختياري)</label><input id="v-br-area" name="area" type="text"></div>' +
+        '<div class="field"><label for="v-br-details">التفاصيل</label><input id="v-br-details" name="details" type="text" placeholder="مثال: طقم حلل 5 قطع، جديد" maxlength="600"></div>' +
+        '<div class="field"><label for="v-br-area">المنطقة (اختياري)</label><input id="v-br-area" name="area" type="text" maxlength="60"></div>' +
         '<button class="btn btn--primary btn--block" type="submit">سجّل المساهمة</button>' +
       '</form>' +
       '<h3 class="list-title">المساهمات (' + list.length + ')</h3>' +
@@ -578,7 +569,7 @@
     var d = data.renewal || {};
     var base = (d.items || []).slice();
     var extra = read(K.renew, []);
-    var all = liveOnly(base.concat(extra));
+    var all = base.concat(extra);
     var st = d.statuses || {};
 
     var rows = all.map(function (r) {
@@ -596,9 +587,9 @@
       '<ul class="v-stages" style="margin-top:12px">' + rows + '</ul>' +
       '<form class="card stack" data-form="v-renew" novalidate style="margin-top:12px">' +
         '<h3 class="list-title" style="margin:0">ضيف احتياج للقائمة</h3>' +
-        '<div class="field"><label for="v-rn-title">الاحتياج</label><input id="v-rn-title" name="title" type="text" placeholder="مثال: عمود نور مكسور في الشارع الغربي"></div>' +
-        '<div class="field"><label for="v-rn-name">اسمك (اختياري)</label><input id="v-rn-name" name="name" type="text"></div>' +
-        '<div class="field"><label for="v-rn-note">تفاصيل (اختياري)</label><input id="v-rn-note" name="note" type="text"></div>' +
+        '<div class="field"><label for="v-rn-title">الاحتياج</label><input id="v-rn-title" name="title" type="text" placeholder="مثال: عمود نور مكسور في الشارع الغربي" maxlength="200"></div>' +
+        '<div class="field"><label for="v-rn-name">اسمك (اختياري)</label><input id="v-rn-name" name="name" type="text" maxlength="60"></div>' +
+        '<div class="field"><label for="v-rn-note">تفاصيل (اختياري)</label><input id="v-rn-note" name="note" type="text" maxlength="600"></div>' +
         '<button class="btn btn--outline btn--block" type="submit">ضيف للقائمة</button>' +
         '<p class="tiny muted" style="margin:0">الاحتياج اللي بتضيفه بيظهر بعلامة «مضاف من الأهالي» و«لازم تأكيد» لغاية ما اللجنة تراجعه.</p>' +
       '</form>' +
