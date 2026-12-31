@@ -14,11 +14,15 @@
 
 /* ---------- شاشة الدخول (زجاجية) ---------- */
 
+/* وقت شاشة الدخول، الخلفية الرملية بتاعة اللوحة متبانش تحت الكارت */
+body.admin-body:has(#login:not([hidden])) { padding-bottom: 0; background: #07070C; background-image: none; }
+
 .login {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 30px 16px;
   overflow: hidden;
   isolation: isolate;
