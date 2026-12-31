@@ -102,13 +102,6 @@ const ICONS = {
 
 const svg = (name, cls) => '<svg viewBox="0 0 24 24" class="' + (cls || '') + '" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 
-// سجلات التجربة (الاسم فيه «اختبار») مش بتتعرض ومش بتتحسب.
-const isTestRec = (o) => {
-  if (!o) return false;
-  return [o.name, o.by, o.title].some(v => String(v === null || v === undefined ? '' : v).trim().indexOf('اختبار') !== -1);
-};
-const liveOnly = (list) => (list || []).filter(o => !isTestRec(o));
-
 /* ---------------- small components ---------------- */
 
 function noteBox(text) {
@@ -276,7 +269,7 @@ async function pricesPane() {
 }
 
 function requestsPane() {
-  const list = liveOnly(store.read(KEYS.requests, []));
+  const list = store.read(KEYS.requests, []);
   const LABEL = { 'needs-workers': 'محتاج عمال', 'has-combine': 'عندي كومباين فاضي' };
 
   const items = list.slice().sort((a, b) => b.ts - a.ts).map(r =>
@@ -299,10 +292,10 @@ function requestsPane() {
           '<input type="radio" id="rk2" name="kind" value="has-combine"><label for="rk2">عندي كومباين فاضي</label>' +
         '</div>' +
       '</div>' +
-      '<div class="field"><label for="rq-name">اسمك</label><input id="rq-name" name="name" type="text" autocomplete="name" placeholder="مثال: محمود من العزبة"></div>' +
-      '<div class="field"><label for="rq-phone">رقم الموبايل</label><input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="hint">الرقم ده اللي الناس هتكلم عليه.</span></div>' +
-      '<div class="field"><label for="rq-area">المنطقة / العزبة</label><input id="rq-area" name="area" type="text" placeholder="مثال: الاتحاد"></div>' +
-      '<div class="field"><label for="rq-details">تفاصيل الطلب</label><textarea id="rq-details" name="details" placeholder="مثال: محتاج 5 عمال لمدة 3 أيام لحصاد الطماطم، الأجر باليوم."></textarea></div>' +
+      '<div class="field"><label for="rq-name">اسمك</label><input id="rq-name" name="name" type="text" autocomplete="name" placeholder="مثال: محمود من العزبة" maxlength="60"></div>' +
+      '<div class="field"><label for="rq-phone">رقم الموبايل</label><input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11"><span class="hint">الرقم ده اللي الناس هتكلم عليه.</span></div>' +
+      '<div class="field"><label for="rq-area">المنطقة / العزبة</label><input id="rq-area" name="area" type="text" placeholder="مثال: الاتحاد" maxlength="60"></div>' +
+      '<div class="field"><label for="rq-details">تفاصيل الطلب</label><textarea id="rq-details" name="details" placeholder="مثال: محتاج 5 عمال لمدة 3 أيام لحصاد الطماطم، الأجر باليوم." maxlength="600"></textarea></div>' +
       '<button class="btn btn--primary btn--block" type="submit">انشر الطلب</button>' +
     '</form>' +
     '<h3 class="list-title">الطلبات (' + list.length + ')</h3>' +
@@ -350,7 +343,7 @@ async function sehaPane() {
 
 async function donorsPane() {
   const d = await get('health');
-  const list = liveOnly(store.read(KEYS.donors, []));
+  const list = store.read(KEYS.donors, []);
   const filtered = state.blood === 'all' ? list : list.filter(x => x.blood === state.blood);
 
   const chips = '<div class="chips-scroll">' +
@@ -369,14 +362,14 @@ async function donorsPane() {
 
   return noteBox(esc(d.blood.note)) +
     '<form class="card stack" data-form="donor" novalidate style="margin-top:12px">' +
-      '<div class="field"><label for="dn-name">الاسم</label><input id="dn-name" name="name" type="text" autocomplete="name"></div>' +
+      '<div class="field"><label for="dn-name">الاسم</label><input id="dn-name" name="name" type="text" autocomplete="name" maxlength="60"></div>' +
       '<div class="field"><span class="field-label">فصيلة الدم</span>' +
         '<div class="bloodpick">' + d.blood.types.map((t, i) =>
           '<input type="radio" id="bt' + i + '" name="blood" value="' + esc(t) + '"><label for="bt' + i + '"><bdi dir="ltr">' + esc(t) + '</bdi></label>'
         ).join('') + '</div>' +
       '</div>' +
-      '<div class="field"><label for="dn-area">المنطقة</label><input id="dn-area" name="area" type="text" placeholder="مثال: الاتحاد"></div>' +
-      '<div class="field"><label for="dn-phone">رقم الموبايل</label><input id="dn-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="hint">رقمك هيظهر لكل الناس عشان يقدروا يتصلوا بيك.</span></div>' +
+      '<div class="field"><label for="dn-area">المنطقة</label><input id="dn-area" name="area" type="text" placeholder="مثال: الاتحاد" maxlength="60"></div>' +
+      '<div class="field"><label for="dn-phone">رقم الموبايل</label><input id="dn-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11"><span class="hint">رقمك هيظهر لكل الناس عشان يقدروا يتصلوا بيك.</span></div>' +
       '<label class="check"><input type="checkbox" name="consent" value="1"><span>' + esc(d.blood.consent) + '</span></label>' +
       '<button class="btn btn--primary btn--block" type="submit">سجّلني في السجل</button>' +
     '</form>' +
