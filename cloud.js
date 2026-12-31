@@ -21,7 +21,7 @@
         S.pend[m.c].push(it);
         S.fs.setDoc(S.fs.doc(S.db, m.c, String(it.id)), it).then(function () {
       S.pend[m.c] = S.pend[m.c].filter(function (x) { return x.id !== it.id; });
-        }).catch(function () { banner(); });
+        }).catch(function (e) { banner(e); });
 }
   function listen(m) {
     S.fs.onSnapshot(S.fs.query(S.fs.collection(S.db, m.c), S.fs.orderBy("ts", "asc")), function (snap) {      var rem = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; });
@@ -35,11 +35,19 @@
             if (a && a.closest && a.closest("#main") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return;
             setTimeout(function () { route(); }, 150);
       }
-      function banner() {
-            if (document.getElementById("qcloud")) return;
+      function banner(e) {
+            var rejected = !!(e && (e.code === "permission-denied" || /permission|insufficient/i.test(String(e.message || ""))));
+            var el = document.getElementById("qcloud");
+            if (el) {
+      // لو البانر موجود برسالة تانية، الرسالة الأهم (الرفض) بتحل محلها
+      if (rejected) el.textContent = "السيرفر رفض البيانات — راجع الاسم والرقم وطول التفاصيل. الطلب متحفظ على جهازك بس.";
+      return;
+            }
             var b = document.createElement("div");
             b.id = "qcloud";    b.style.cssText = "position:fixed;inset-inline:0;bottom:64px;z-index:99;background:#B3261E;color:#fff;font:14px/1.5 system-ui;padding:10px 14px;text-align:center";
-            b.textContent = "مفيش اتصال بالسيرفر دلوقتي — الطلبات بتتحفظ على جهازك بس.";
+            b.textContent = rejected
+      ? "السيرفر رفض البيانات — راجع الاسم والرقم وطول التفاصيل. الطلب متحفظ على جهازك بس."
+      : "مفيش اتصال بالسيرفر دلوقتي — الطلبات بتتحفظ على جهازك بس.";
             document.body.appendChild(b);
       }
       function fix(h) {
