@@ -655,3 +655,28 @@ details.agri[open] > summary { border-bottom: 1px dashed rgba(10, 59, 42, .16); 
   .num-right { flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .num-right .call { padding: 6px 12px; }
 }
+
+/* ---------- footer ---------- */
+
+.site-foot {
+  padding: 6px 16px 10px;
+  text-align: center;
+}
+.site-foot a {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #93A29A;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-decoration: none;
+  transition: color .15s ease, background-color .15s ease;
+}
+.site-foot a:hover,
+.site-foot a:focus-visible {
+  color: var(--green-800);
+  background: rgba(10, 59, 42, .06);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
