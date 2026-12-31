@@ -112,6 +112,33 @@ service cloud.firestore {
         && opt('sender', 24) && opt('src', 12);
     }
 
+    // مساهمات أهل القرية — الموبايل بيكتب السجلين مع بعض في طلب واحد (commit)
+    // الخاص: فيه المفتاح ونص الرسالة. المفتاح الحقيقي يتحط في Firebase Console بس.
+    match /contribPrivate/{id} {
+      allow create: if only(['key','raw','amount','ts'])
+        && d().key is string && d().key == 'ضع-مفتاح-المساهمات-هنا'
+        && str('raw', 500) && num('amount') && num('ts');
+      allow read, update, delete: if owner();
+    }
+    // العام: المبلغ والوقت ورقم مقنّع. مينفعش يتكتب من غير السجل الخاص في نفس الطلب.
+    match /ledger/{id} {
+      allow read: if true;
+      allow create: if only(['amount','sender','ts','src'])
+        && num('amount') && d().amount > 0 && d().amount <= 5000000
+        && num('ts') && d().ts > request.time.toMillis() - 172800000
+        && d().ts < request.time.toMillis() + 86400000
+        && d().src == 'sms'
+        && (!('sender' in d()) || d().sender.matches('^(01[0-9])?[*]{6}([0-9]{2})?$'))
+        && !exists(/databases/$(database)/documents/contribPrivate/$(id))
+        && existsAfter(/databases/$(database)/documents/contribPrivate/$(id))
+        && getAfter(/databases/$(database)/documents/contribPrivate/$(id)).data.amount == d().amount;
+      allow update, delete: if owner();
+    }
+    // المصروفات المدفوعة، للعرض العام
+    match /spending/{id} {
+      allow read: if true;
+    }
+
     // باقي المجموعات (أسعار، مصروفات، أدوار، سجل التعديلات) للمالك بس
     match /{col}/{doc} {
       allow read, write: if owner();

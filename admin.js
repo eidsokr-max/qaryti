@@ -36,6 +36,7 @@
     renewal: 'needs',
     donors: 'donors',
     scrap: 'scrap',
+    ledger: 'ledger',
     audit: 'audit',
     roles: 'roles',
     PRIVATE: 'private'
@@ -139,6 +140,15 @@
         { k: 'note', l: 'تفاصيل' }
       ],
       statuses: [['unconfirmed', 'لازم تأكيد'], ['planned', 'في الخطة'], ['running', 'شغال'], ['done', 'خلص']]
+    },
+    {
+      id: 'ledger', title: 'المساهمات', coll: C.ledger,
+      fields: [
+        { k: 'amount', l: 'المبلغ (ج.م)', type: 'number' },
+        { k: 'sender', l: 'الاسم أو البيان (هيظهر لكل الناس)' }
+      ],
+      money: 'amount',
+      note: 'تحويلات فودافون كاش بتتسجل لوحدها. ضيف هنا الكاش اللي باليد بس. كل اللي في القسم ده ظاهر للناس.'
     },
     { id: 'log', title: 'السجل', coll: C.audit, log: true }
   ];
@@ -379,12 +389,19 @@
           return d;
         }));
       }
-      return fetch(fbBase() + '/' + encodeURIComponent(coll) + '?pageSize=300', {
-        headers: { Authorization: 'Bearer ' + state.token }
-      }).then(function (r) {
-        if (!r.ok) throw new Error('read ' + r.status);
-        return r.json();
-      }).then(function (j) { return (j.documents || []).map(fromFS); })
+      // بنقرا كل الصفحات عشان الإجماليات متقفش عند 300 سجل
+      var page = function (tok, acc) {
+        return fetch(fbBase() + '/' + encodeURIComponent(coll) + '?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), {
+          headers: { Authorization: 'Bearer ' + state.token }
+        }).then(function (r) {
+          if (!r.ok) throw new Error('read ' + r.status);
+          return r.json();
+        }).then(function (j) {
+          acc = acc.concat((j.documents || []).map(fromFS));
+          return j.nextPageToken ? page(j.nextPageToken, acc) : acc;
+        });
+      };
+      return page('', [])
         .then(function (rows) {
           if (!MASKED[coll]) return rows;
           return privateMap().then(function (m) {
@@ -421,6 +438,15 @@
     save: function (coll, id, doc) {
       var clean = {};
       Object.keys(doc).forEach(function (k) { if (k !== 'id') clean[k] = doc[k]; });
+      // ledger عام: منحفظش فيه إيميلات ولا أي حقل داخلي
+      if (coll === C.ledger) {
+        clean = {
+          amount: Number(clean.amount) || 0,
+          sender: clean.sender || '',
+          ts: Number(clean.ts) || Date.now(),
+          src: clean.src || (clean.reversalOf ? 'reversal' : 'cash')
+        };
+      }
       var fullPhone = null;
       if (MASKED[coll] && clean.phone) {
         var rawP = String(clean.phone);
@@ -431,12 +457,22 @@
           clean.phone = maskPhone(rawP);
         }
       }
+      // المصروف المدفوع (أو قيده العكسي) بيتنشر للناس من غير أسماء ولا إيميلات
+      var publish = function (rid) {
+        if (coll !== C.expenses || clean.status !== 'paid') return Promise.resolve(rid);
+        return DB.save('spending', rid, {
+          amount: Number(clean.amount) || 0,
+          why: clean.why || '',
+          receipt: clean.receipt || '',
+          ts: Number(clean.ts) || Date.now()
+        }).then(function () { return rid; });
+      };
       if (state.mode === 'demo') {
         var db = demoDB();
         db[coll] = db[coll] || {};
         db[coll][id] = clean;
         demoSave(db);
-        return Promise.resolve(id);
+        return publish(id);
       }
       return fetch(fbBase() + '/' + encodeURIComponent(coll) + '/' + encodeURIComponent(id), {
         method: 'PATCH',
@@ -444,7 +480,7 @@
         body: JSON.stringify({ fields: toFS(clean) })
       }).then(function (r) {
         if (!r.ok) throw new Error('write ' + r.status);
-        return id;
+        return publish(id);
       }).then(function (rid) {
         if (!fullPhone) return rid;
         PRIVATE_CACHE = null;

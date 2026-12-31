@@ -368,6 +368,7 @@
   }
 
   function mountMeter() {
+    return; // العداد اللي فوق بقى في meter.js (فلوس وصلت فعلًا، مش تعهدات)
     if (!data) return;
     var bar = document.querySelector('.topbar');
     var app = document.querySelector('.app') || document.body;
