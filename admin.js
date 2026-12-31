@@ -546,12 +546,12 @@
   }
 
   function tabsList() {
-    return [{ id: 'today', title: 'النهاردة' }].concat(SECTIONS);
+    return [{ id: 'today', title: 'النهاردة' }, { id: 'income', title: 'دخل المحل' }].concat(SECTIONS);
   }
 
   function renderTabs() {
     el('admTabs').innerHTML = tabsList().map(function (s) {
-      var n = s.id === 'today' ? '' : (s.log ? '' : '<span class="count">' + ((state.docs[s.coll] || []).length) + '</span>');
+      var n = (s.id === 'today' || s.id === 'income') ? '' : (s.log ? '' : '<span class="count">' + ((state.docs[s.coll] || []).length) + '</span>');
       return '<button type="button" role="tab" data-sec="' + s.id + '" aria-selected="' + (state.sec === s.id) + '">' +
         esc(s.title) + n + '</button>';
     }).join('');
@@ -573,6 +573,7 @@
     state.receipt = null;
     renderTabs();
     if (id === 'today') { renderToday(); return Promise.resolve(); }
+    if (id === 'income') { renderIncome(); return Promise.resolve(); }
     var s = sec(id);
     el('admMain').innerHTML = '<div class="adm-empty">بنحمل البيانات…</div>';
     return DB.list(s.coll).then(function (docs) {
@@ -1143,6 +1144,178 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* ---------- دخل المحل (عداد فودافون كاش) ---------- */
+  var INC = { timer: null, key: null, keyLoaded: false };
+
+  function incDayKey(ms) {
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms));
+    var o = {};
+    p.forEach(function (x) { o[x.type] = x.value; });
+    return o.year + '-' + o.month + '-' + o.day;
+  }
+  function incParse(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }).replace(/[^\d.]/g, '');
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+  function incMoney(n) { return (new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })).format(n || 0); }
+  function incTime(ms) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(ms)); }
+  function incDayLabel(ms) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(ms)); }
+
+  function incStyle() {
+    if (document.getElementById('incStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'incStyle';
+    st.textContent =
+      '.inc{display:grid;gap:14px}' +
+      '.inc-hero{background:linear-gradient(160deg,#0B3225,#06251B 60%);color:#fff;border-radius:20px;padding:22px 20px 18px;box-shadow:var(--shadow-md);border:1px solid rgba(217,180,74,.25);position:relative;overflow:hidden}' +
+      '.inc-hero__l{font-size:15px;color:#C6D8CE}' +
+      '.inc-hero__n{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1.15;color:#D9B44A;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}' +
+      '.inc-hero__n small{font-size:.3em;font-weight:700;color:#E9D9A8;margin-inline-start:.2em}' +
+      '.inc-hero__m{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:#B9CDC3;margin-top:4px}' +
+      '.inc-hero__m b{color:#fff}' +
+      '.inc-hero__note{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(217,180,74,.28);font-size:12.5px;color:#A9C0B4}' +
+      '.inc-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}' +
+      '.inc-card>h3{margin:0;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--green-900);display:flex;gap:8px;align-items:baseline}' +
+      '.inc-card>h3 span{font-size:12.5px;color:var(--muted);font-weight:500;margin-inline-start:auto}' +
+      '.inc-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}' +
+      '.inc-row:last-child{border-bottom:0}' +
+      '.inc-row--rev{background:#FFFBF2}' +
+      '.inc-row__t{font-size:13px;color:var(--muted);min-width:72px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}' +
+      '.inc-row__m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}' +
+      '.inc-row__a{font-weight:800;color:var(--green-900);font-variant-numeric:tabular-nums;direction:ltr}' +
+      '.inc-row__s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
+      '.inc-tag{font-size:11.5px;font-weight:700;color:var(--gold-deep);background:rgba(217,180,74,.16);border-radius:999px;padding:3px 9px;white-space:nowrap}' +
+      '.inc-empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}' +
+      '.inc-hist{list-style:none;margin:0;padding:0}' +
+      '.inc-hist li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}' +
+      '.inc-hist li:last-child{border-bottom:0}' +
+      '.inc-hist .d{flex:1}' +
+      '.inc-hist .n{font-size:12.5px;color:var(--muted)}' +
+      '.inc-hist .t{font-weight:800;color:var(--green-800);font-variant-numeric:tabular-nums;direction:ltr}' +
+      '.inc-setup{padding:14px 16px;font-size:13.5px;color:var(--muted)}' +
+      '.inc-setup h4{margin:14px 0 6px;font-size:13.5px;color:var(--green-900)}' +
+      '.inc-setup p{margin:0 0 8px}' +
+      '.inc-pre{margin:0 0 8px;padding:11px 13px;border-radius:11px;background:#0B3225;color:#E7F1EA;font-size:12.5px;line-height:1.6;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:auto}';
+    document.head.appendChild(st);
+  }
+
+  function renderIncome() {
+    incStyle();
+    el('admMain').innerHTML =
+      '<div class="inc">' +
+        '<div class="inc-hero">' +
+          '<div class="inc-hero__l">دخل النهاردة</div>' +
+          '<div class="inc-hero__n" id="incTotal">0<small>ج.م</small></div>' +
+          '<div class="inc-hero__m"><span>عدد التحويلات: <b id="incCount">0</b></span><span>آخر تحديث: <b id="incSync">—</b></span></div>' +
+          '<div class="inc-hero__note">العداد بيبدأ من صفر كل يوم الساعة ١٢ بالليل — الأيام اللي فاتت محفوظة تحت ومفيش حاجة بتتمسح.</div>' +
+        '</div>' +
+        '<div class="inc-card"><h3>تحويلات النهاردة</h3><div id="incToday"><div class="inc-empty">بنحمل…</div></div></div>' +
+        '<div class="inc-card"><h3>سجل الأيام <span>آخر ٣٠ يوم</span></h3><div id="incHist"><div class="inc-empty">بنحمل…</div></div></div>' +
+        '<div class="inc-card"><h3>ربط الموبايل <span>مرة واحدة — MacroDroid</span></h3><div class="inc-setup" id="incSetup"><p>الموبايل اللي فيه خط فودافون كاش هو اللي بيبعت الدخل هنا.</p><button class="btn btn--sm" type="button" id="incSetupBtn">اظهر التعليمات</button></div></div>' +
+      '</div>';
+    el('incSetupBtn').addEventListener('click', function () { incSetup(); });
+    incLoad();
+    if (INC.timer) clearInterval(INC.timer);
+    INC.timer = setInterval(function () {
+      if (state.sec !== 'income') { clearInterval(INC.timer); INC.timer = null; return; }
+      if (state.editing || state.adding) return;
+      incLoad();
+    }, 5000);
+  }
+
+  function incLoad() {
+    return DB.list('income').then(function (docs) {
+      state.docs.income = docs || [];
+      incPaint();
+    }).catch(function (e) {
+      var t = el('incToday');
+      if (t) t.innerHTML = '<div class="inc-empty">مش قادرين نقرا البيانات (' + esc(e.message) + ').</div>';
+    });
+  }
+
+  function incPaint() {
+    var docs = state.docs.income || [];
+    var today = incDayKey(Date.now());
+    var byDay = {}, order = [];
+    docs.forEach(function (d) {
+      var ts = Number(d.ts) || 0;
+      if (!ts) return;
+      var k = incDayKey(ts);
+      if (!byDay[k]) { byDay[k] = { total: 0, count: 0, items: [] }; order.push(k); }
+      byDay[k].items.push(d);
+      byDay[k].count++;
+      byDay[k].total += incParse(d.amount);
+    });
+    order.sort().reverse();
+    var t = byDay[today] || { total: 0, count: 0, items: [] };
+    if (el('incTotal')) el('incTotal').innerHTML = incMoney(t.total) + '<small>ج.م</small>';
+    if (el('incCount')) el('incCount').textContent = t.count;
+    if (el('incSync')) el('incSync').textContent = incTime(Date.now());
+
+    var items = t.items.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    if (el('incToday')) el('incToday').innerHTML = !items.length
+      ? '<div class="inc-empty">لسه مفيش تحويلات النهاردة.<br>أول ما حد يحوّل على فودافون كاش، السطر بيظهر هنا لوحده.</div>'
+      : items.map(function (d) {
+          var amt = incParse(d.amount), rev = !(amt > 0), sub = [];
+          if (d.sender) sub.push('من ' + esc(d.sender));
+          if (rev && d.raw) sub.push(esc(String(d.raw).slice(0, 120)));
+          return '<div class="inc-row' + (rev ? ' inc-row--rev' : '') + '">' +
+            '<span class="inc-row__t">' + esc(incTime(Number(d.ts))) + '</span>' +
+            '<span class="inc-row__m"><span class="inc-row__a">' + (rev ? '—' : incMoney(amt) + ' ج.م') + '</span>' +
+            (sub.length ? '<span class="inc-row__s">' + sub.join(' · ') + '</span>' : '') + '</span>' +
+            (rev ? '<span class="inc-tag">محتاج مراجعة</span>' : '') + '</div>';
+        }).join('');
+
+    var past = order.filter(function (k) { return k !== today; }).slice(0, 30);
+    if (el('incHist')) el('incHist').innerHTML = !past.length
+      ? '<div class="inc-empty">أول يوم يخلص هتلاقي مجموع هنا.</div>'
+      : '<ul class="inc-hist">' + past.map(function (k) {
+          return '<li><span class="d">' + esc(incDayLabel(new Date(k + 'T12:00:00').getTime())) + '</span>' +
+            '<span class="n">' + byDay[k].count + ' عملية</span>' +
+            '<span class="t">' + incMoney(byDay[k].total) + ' ج.م</span></li>';
+        }).join('') + '</ul>';
+  }
+
+  function incSetup() {
+    var box = el('incSetup');
+    if (!box) return;
+    if (INC.keyLoaded) { incDrawSetup(box, INC.key); return; }
+    box.innerHTML = '<p>بنقرا الإعدادات…</p>';
+    DB.get('incomeSetup', 'main').then(function (d) {
+      INC.key = d && d.key ? String(d.key) : '';
+      INC.keyLoaded = true;
+      incDrawSetup(box, INC.key);
+    }).catch(function () {
+      box.innerHTML = '<p>مش قادرين نقرا الإعدادات دلوقتي.</p>';
+    });
+  }
+
+  function incDrawSetup(box, key) {
+    if (!key) { box.innerHTML = '<p>مفتاح الربط مش متظبط في قاعدة البيانات.</p>'; return; }
+    var url = fbBase() + '/income?key=' + encodeURIComponent(state.cfg.apiKey);
+    var body = '{"fields":{' +
+      '"key":{"stringValue":"' + key + '"},' +
+      '"amount":{"stringValue":"{v=amount}"},' +
+      '"sender":{"stringValue":"{sms_number}"},' +
+      '"raw":{"stringValue":"{v=sms_clean}"},' +
+      '"ts":{"integerValue":"{system_time_ms}"},' +
+      '"src":{"stringValue":"sms"}}}';
+    box.innerHTML =
+      '<h4>١) Trigger</h4><p>SMS Received — وفيه شرط Contains: مبلغ</p>' +
+      '<h4>٢) Text Manipulation (تنضيف النص)</h4>' +
+      '<p>Replace all على {sms_message} — النمط <span dir="ltr">["\\r\\n\\t]</span> — بمسافة — في متغير <b>sms_clean</b></p>' +
+      '<h4>٣) Text Manipulation (قراءة المبلغ)</h4>' +
+      '<p>Extract text من {sms_message} — Group 1 — في متغير <b>amount</b></p>' +
+      '<div class="inc-pre">' + esc('مبلغ[^0-9٠-٩]{0,8}([0-9٠-٩][0-9٠-٩.,]*)') + '</div>' +
+      '<h4>٤) HTTP Request</h4><p>Method: <b>POST</b> — Content type: <b>application/json</b></p>' +
+      '<div class="inc-pre">' + esc(url) + '</div>' +
+      '<p>Body (الصقه زي ما هو):</p>' +
+      '<div class="inc-pre">' + esc(body) + '</div>' +
+      '<p>لو رجع 200 يبقى تمام. لو 403 يبقى المفتاح غلط أو ساعة الموبايل مش مظبوطة.</p>';
+  }
 
   window.QarytiAdmin = { state: state, DB: DB, open: openSection };
 })();
