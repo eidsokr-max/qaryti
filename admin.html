@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة إدارة قريتي</title>
-<meta name="theme-color" content="#0A3B2A">
+<meta name="theme-color" content="#07070C">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="admin.css">
@@ -14,30 +14,42 @@
 
 <!-- شاشة الدخول -->
 <section class="login" id="login" hidden>
-  <div class="login__card">
-    <span class="login__mark" aria-hidden="true">
-      <svg viewBox="0 0 40 40"><rect x="8.5" y="8.5" width="23" height="23" rx="1.5"></rect><rect x="8.5" y="8.5" width="23" height="23" rx="1.5" transform="rotate(45 20 20)"></rect><circle cx="20" cy="20" r="3.4"></circle></svg>
-    </span>
-    <h1>لوحة إدارة قريتي</h1>
-    <p class="small muted">دخول المالك بس. الصفحة دي مش مربوطة بأي قسم في التطبيق.</p>
+  <div class="login__aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <form id="loginForm" novalidate>
-      <div class="field">
-        <label for="adm-email">الإيميل</label>
-        <input id="adm-email" name="email" type="email" autocomplete="username" dir="ltr" placeholder="owner@example.com">
-      </div>
-      <div class="field">
-        <label for="adm-pass">الباسورد</label>
-        <input id="adm-pass" name="password" type="password" autocomplete="current-password" dir="ltr">
-      </div>
-      <p class="err" id="loginErr" hidden></p>
-      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">دخول</button>
-    </form>
+  <div class="login__wrap">
+    <div class="login__glass" aria-hidden="true"></div>
+    <i class="g-edge g-edge--tl" aria-hidden="true"></i>
+    <i class="g-edge g-edge--br" aria-hidden="true"></i>
 
-    <div class="login__demo" id="demoBox" hidden>
-      <p class="tiny muted">مفيش ربط Firebase متظبط على الصفحة دي، فالشغل هيتم على بيانات تجريبية على الجهاز. اختار الدور اللي عايز تجربه:</p>
-      <button class="btn btn--primary btn--block" type="button" data-role="owner" style="margin-bottom:8px">دخول كـ مالك</button>
-      <button class="btn btn--outline btn--block" type="button" data-role="treasurer">دخول كـ أمين صندوق</button>
+    <span class="login__corner login__corner--tl" aria-hidden="true"><b></b></span>
+    <span class="login__corner login__corner--br" aria-hidden="true"><b></b></span>
+
+    <div class="login__card">
+      <span class="login__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect x="8.5" y="8.5" width="23" height="23" rx="1.5"></rect><rect x="8.5" y="8.5" width="23" height="23" rx="1.5" transform="rotate(45 20 20)"></rect><circle cx="20" cy="20" r="3.4"></circle></svg>
+      </span>
+      <h1>تسجيل الدخول</h1>
+      <p class="login__accent">لوحة إدارة الاتحاد</p>
+      <p class="login__sub">دخول المالك بس. الصفحة دي مش مربوطة بأي قسم في التطبيق.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="adm-email">الإيميل</label>
+          <input id="adm-email" name="email" type="email" autocomplete="username" dir="ltr" placeholder="owner@example.com">
+        </div>
+        <div class="field">
+          <label for="adm-pass">الباسورد</label>
+          <input id="adm-pass" name="password" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••">
+        </div>
+        <p class="err" id="loginErr" hidden></p>
+        <button class="btn btn--primary btn--block" type="submit" id="loginBtn">دخول</button>
+      </form>
+
+      <div class="login__demo" id="demoBox" hidden>
+        <p class="tiny muted">مفيش ربط Firebase متظبط على الصفحة دي، فالشغل هيتم على بيانات تجريبية على الجهاز. اختار الدور اللي عايز تجربه:</p>
+        <button class="btn btn--primary btn--block" type="button" data-role="owner" style="margin-bottom:8px">دخول كـ مالك</button>
+        <button class="btn btn--outline btn--block" type="button" data-role="treasurer">دخول كـ أمين صندوق</button>
+      </div>
     </div>
   </div>
 </section>
