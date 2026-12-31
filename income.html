@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>عداد دخل المحل — الاتحاد</title>
+<meta name="theme-color" content="#062B1E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{
+  font-family:'Cairo';
+  src:url('cairo-arabic.woff2') format('woff2');
+  font-weight:200 1000;font-style:normal;font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Cairo';
+  src:url('cairo-latin.woff2') format('woff2');
+  font-weight:200 1000;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212;
+}
+:root{
+  --green-950:#062B1E;--green-900:#0A3B2A;--green-800:#0F4A34;--green-700:#13603F;
+  --gold:#D9B44A;--gold-deep:#A97F1F;--gold-pale:#F6E7B8;
+  --sand:#F7F1E3;--sand-2:#EFE5D0;--card:#FFFFFF;
+  --ink:#12241C;--muted:#5E6F66;--line:rgba(10,59,42,.12);
+  --danger:#B3261E;--ok:#1B7A4F;
+  --shadow:0 2px 4px rgba(10,59,42,.05),0 18px 40px -26px rgba(10,59,42,.6);
+  --radius:18px;--radius-sm:13px;--maxw:760px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;
+  font-size:16px;line-height:1.7;color:var(--ink);
+  background:var(--sand);min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230A3B2A' stroke-width='1.1' stroke-opacity='.08'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:22px 16px 48px}
+[hidden]{display:none!important}
+a{color:var(--green-700)}
+
+/* ---------- بوابة الدخول ---------- */
+.gate{max-width:430px;margin:8vh auto 0}
+.gate__card{
+  background:linear-gradient(180deg,#0B3225,#06251B);color:#EAF3EE;
+  border-radius:22px;padding:26px 22px 22px;box-shadow:var(--shadow);
+  border:1px solid rgba(217,180,74,.28);position:relative;overflow:hidden;
+}
+.gate__card::after{
+  content:"";position:absolute;inset-inline-start:-40px;top:-60px;width:180px;height:180px;
+  background:radial-gradient(circle,rgba(217,180,74,.22),transparent 70%);
+}
+.gate__mark{display:block;width:46px;height:46px;margin-bottom:14px;color:var(--gold)}
+.gate__mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6}
+.gate h1{font-size:22px;margin:0 0 4px}
+.gate p{margin:0 0 18px;color:#B9CDC3;font-size:14px}
+.gate .field{margin-bottom:12px}
+.gate label{display:block;font-size:13px;color:#CBDCD4;margin-bottom:6px}
+.gate input{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(217,180,74,.28);
+  background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;
+}
+.gate input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;
+  background:var(--gold);color:#2A2007;transition:filter .15s;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn--block{width:100%}
+.btn--ghost{background:transparent;color:inherit;border:1px solid currentColor;font-weight:600}
+.btn--sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.err{background:rgba(179,38,30,.16);color:#FFC9C4;border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 12px}
+
+/* ---------- اللوحة ---------- */
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head__brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green-900)}
+.head__brand svg{width:34px;height:34px;fill:none;stroke:var(--green-800);stroke-width:1.6}
+.head__brand small{display:block;font-weight:600;font-size:12px;color:var(--muted);line-height:1}
+.head__sp{flex:1}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+  padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)
+}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block}
+.chip--live{color:var(--ok);border-color:rgba(27,122,79,.35);background:rgba(27,122,79,.08)}
+.chip--live i{background:var(--ok);animation:pulse 2s infinite}
+.chip--off{color:var(--danger);border-color:rgba(179,38,30,.3);background:rgba(179,38,30,.07)}
+.chip--off i{background:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.hero{
+  background:linear-gradient(160deg,#0B3225,#06251B 60%);color:#fff;border-radius:24px;
+  padding:26px 22px 22px;box-shadow:var(--shadow);border:1px solid rgba(217,180,74,.25);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset-inline-end:-50px;top:-70px;width:220px;height:220px;
+  background:radial-gradient(circle,rgba(217,180,74,.2),transparent 70%);
+}
+.hero__label{font-size:15px;color:#C6D8CE;letter-spacing:.2px}
+.hero__num{
+  font-size:clamp(42px,11vw,72px);font-weight:800;line-height:1.15;color:var(--gold);
+  font-variant-numeric:tabular-nums;letter-spacing:-1px;margin:2px 0 6px;direction:ltr;text-align:right
+}
+.hero__num small{font-size:.32em;font-weight:700;color:#E9D9A8;margin-inline-start:8px}
+.hero__meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#B9CDC3}
+.hero__meta b{color:#fff;font-weight:700}
+.hero__note{
+  margin-top:14px;padding-top:12px;border-top:1px dashed rgba(217,180,74,.28);
+  font-size:12.5px;color:#A9C0B4
+}
+
+.alert{
+  margin-top:14px;background:#FFF6E5;border:1px solid rgba(169,127,31,.35);border-radius:var(--radius-sm);
+  padding:12px 14px;font-size:13.5px;color:#6B4E0B
+}
+.alert b{display:block;margin-bottom:4px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);margin-top:16px;overflow:hidden}
+.card__head{display:flex;align-items:baseline;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.card__head h2{font-size:16.5px;margin:0;color:var(--green-900)}
+.card__head span{font-size:12.5px;color:var(--muted);margin-inline-start:auto}
+
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row__time{font-size:13px;color:var(--muted);min-width:74px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.row__main{flex:1;min-width:0}
+.row__amt{font-weight:800;color:var(--green-900);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.row__sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row--review{background:#FFFBF2}
+.row--review .row__amt{color:var(--gold-deep)}
+.tag{font-size:11.5px;font-weight:700;color:var(--gold-deep);background:rgba(217,180,74,.16);border-radius:999px;padding:3px 9px}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:14px}
+
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .d{flex:1;color:var(--ink)}
+.hist .n{font-size:12.5px;color:var(--muted)}
+.hist .t{font-weight:800;color:var(--green-800);font-variant-numeric:tabular-nums;direction:ltr}
+
+.foot{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted currentColor}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- بوابة الدخول -->
+  <section class="gate" id="gate" hidden>
+    <div class="gate__card">
+      <span class="gate__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect x="8.5" y="8.5" width="23" height="23" rx="1.5"></rect><rect x="8.5" y="8.5" width="23" height="23" rx="1.5" transform="rotate(45 20 20)"></rect><circle cx="20" cy="20" r="3.4"></circle></svg>
+      </span>
+      <h1>عداد دخل المحل</h1>
+      <p>الصفحة دي لصاحب المحل بس. سجّل دخولك بحساب المالك.</p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="em">الإيميل</label>
+          <input id="em" name="email" type="email" autocomplete="username" dir="ltr" value="eidsokr@gmail.com">
+        </div>
+        <div class="field">
+          <label for="pw">الباسورد</label>
+          <input id="pw" name="password" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••">
+        </div>
+        <p class="err" id="loginErr" hidden></p>
+        <button class="btn btn--block" type="submit" id="loginBtn">دخول</button>
+      </form>
+      <p style="margin:16px 0 0;font-size:12.5px"><a href="index.html" style="color:#D9B44A">رجوع للموقع</a></p>
+    </div>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="dash" hidden>
+    <header class="head">
+      <div class="head__brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8.5" y="8.5" width="23" height="23" rx="1.5"></rect><rect x="8.5" y="8.5" width="23" height="23" rx="1.5" transform="rotate(45 20 20)"></rect><circle cx="20" cy="20" r="3.4"></circle></svg>
+        <span>عداد دخل المحل<small>محل الموبايلات</small></span>
+      </div>
+      <div class="head__sp"></div>
+      <span class="chip" id="status"><i></i><span id="statusText">…</span></span>
+      <a class="btn btn--sm btn--ghost" href="admin.html" style="color:var(--green-800)">لوحة الإدارة</a>
+      <button class="btn btn--sm btn--ghost" type="button" id="logoutBtn" style="color:var(--muted)">خروج</button>
+    </header>
+
+    <div class="hero">
+      <div class="hero__label">دخل النهاردة</div>
+      <div class="hero__num" id="todayTotal">0<small>ج.م</small></div>
+      <div class="hero__meta">
+        <span>عدد التحويلات: <b id="todayCount">0</b></span>
+        <span>آخر تحديث: <b id="lastSync">—</b></span>
+      </div>
+      <div class="hero__note">العداد بيبدأ من صفر كل يوم الساعة ١٢ بالليل — الأيام اللي فاتت محفوظة تحت ومفيش حاجة بتتمسح.</div>
+    </div>
+
+    <div class="alert" id="reviewBox" hidden>
+      <b>فيه رسايل محتاجة مراجعة</b>
+      <span id="reviewText"></span>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h2>تحويلات النهاردة</h2><span id="todayHeadNote"></span></div>
+      <ul class="rows" id="todayList"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><h2>سجل الأيام</h2><span>آخر ٣٠ يوم</span></div>
+      <ul class="hist" id="histList"></ul>
+    </div>
+
+    <div class="foot">
+      <a href="index.html">الموقع</a>
+      <a href="admin.html">لوحة الإدارة</a>
+      <span id="whoami"></span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* قريتي — عداد دخل المحل
+   ------------------------------------------------------------------
+   الدخول: Firebase Auth (إيميل وباسورد) عن طريق REST مباشر — من غير SDK.
+   القراءة: Firestore REST بصلاحية المالك، وتحديث كل ٥ ثواني (وبسرعة
+   أكتر لو التاب مفتوح قدامه) — العداد بيتحرك لوحده من غير ما تعمل ريفريش.
+   الكتابة: من الموبايل (MacroDroid) عن طريق مجموعة income بمفتاح سري
+   متسجل في قواعد Firestore، مش في الملف ده.
+   «النهاردة» بيتحسب بتوقيت القاهرة، والعداد بيتصفر لوحده عند منتصف الليل
+   من غير ما يمسح أي حاجة.
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  var CFG = {
+    apiKey: 'AIzaSyAcS7El4sjPM8rfognUXzJs4Qxa45OPF5w',
+    projectId: 'qaryti',
+    ownerEmail: 'eidsokr@gmail.com'
+  };
+  var COLL = 'income';
+  var TZ = 'Africa/Cairo';
+  var AUTH_KEY = 'qaryti.income.auth';
+  var POLL_MS = 5000;
+
+  var DAY_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  var TIME_FMT = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });
+  var DAYLBL_FMT = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  var MONEY = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+  var S = { auth: null, docs: [], timer: null, busy: false, lastDay: '' };
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return MONEY.format(n || 0); }
+
+  /* أرقام عربية أو لاتينية، بفواصل أو نقط — كلها تتحول لرقم */
+  function parseAmount(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (c) {
+      return String(c.charCodeAt(0) - 0x0660);
+    }).replace(/[\u06F0-\u06F9]/g, function (c) {
+      return String(c.charCodeAt(0) - 0x06F0);
+    }).replace(/[^\d.]/g, '');
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+
+  function dayKey(ms) {
+    var parts = DAY_FMT.formatToParts(new Date(ms));
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return o.year + '-' + o.month + '-' + o.day;
+  }
+
+  /* ---------------- الدخول ---------------- */
+
+  function loadAuth() {
+    try {
+      var a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (a && a.refreshToken) return a;
+    } catch (e) {}
+    return null;
+  }
+  function saveAuth(a) {
+    try {
+      if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a));
+      else localStorage.removeItem(AUTH_KEY);
+    } catch (e) {}
+  }
+
+  function signIn(email, password) {
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(CFG.apiKey), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        var code = (res.j && res.j.error && res.j.error.message) || '';
+        if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(code)) throw new Error('الإيميل أو الباسورد غلط.');
+        if (/TOO_MANY/.test(code)) throw new Error('محاولات كتير، استنى شوية وجرب تاني.');
+        if (/OPERATION_NOT_ALLOWED/.test(code)) throw new Error('الدخول بالإيميل والباسورد مش مفعّل في المشروع.');
+        throw new Error('مش قادرين ندخلك دلوقتي.');
+      }
+      var a = {
+        email: res.j.email,
+        idToken: res.j.idToken,
+        refreshToken: res.j.refreshToken,
+        exp: Date.now() + (Number(res.j.expiresIn) || 3600) * 1000
+      };
+      saveAuth(a);
+      return a;
+    });
+  }
+
+  function renew(a) {
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(CFG.apiKey), {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('expired');
+      return r.json();
+    }).then(function (j) {
+      var next = {
+        email: a.email,
+        idToken: j.id_token,
+        refreshToken: j.refresh_token || a.refreshToken,
+        exp: Date.now() + (Number(j.expires_in) || 3600) * 1000
+      };
+      saveAuth(next);
+      S.auth = next;
+      return next;
+    });
+  }
+
+  function token() {
+    var a = S.auth;
+    if (!a) return Promise.reject(new Error('noauth'));
+    if (a.exp > Date.now() + 90000) return Promise.resolve(a.idToken);
+    return renew(a).then(function (n) { return n.idToken; });
+  }
+
+  /* ---------------- القراءة ---------------- */
+
+  function fbBase() {
+    return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(CFG.projectId) + '/databases/(default)/documents';
+  }
+
+  function fromFS(doc) {
+    var out = {}, f = (doc && doc.fields) || {};
+    Object.keys(f).forEach(function (k) {
+      var v = f[k];
+      if (!v) return;
+      if ('stringValue' in v) out[k] = v.stringValue;
+      else if ('integerValue' in v) out[k] = Number(v.integerValue);
+      else if ('doubleValue' in v) out[k] = Number(v.doubleValue);
+      else if ('booleanValue' in v) out[k] = v.booleanValue;
+      else if ('timestampValue' in v) out[k] = v.timestampValue;
+    });
+    if (doc && doc.name) out.id = String(doc.name).split('/').pop();
+    return out;
+  }
+
+  function listOnce(ordered) {
+    var q = '?pageSize=400' + (ordered ? '&orderBy=ts%20desc' : '');
+    return token().then(function (t) {
+      return fetch(fbBase() + '/' + COLL + q, { headers: { Authorization: 'Bearer ' + t } });
+    }).then(function (r) {
+      if (r.status === 401 && ordered !== 'retried') return renew(S.auth).then(function () { return listOnce(ordered); });
+      if (r.status === 400 && ordered) return listOnce(false);
+      if (!r.ok) throw new Error('read ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      return (j.documents || []).map(fromFS);
+    });
+  }
+
+  function setStatus(live) {
+    var c = el('status'), t = el('statusText');
+    c.className = 'chip ' + (live ? 'chip--live' : 'chip--off');
+    t.textContent = live ? 'متصل — بيتحدث لوحده' : 'مفصول — بيحاول تاني';
+  }
+
+  function poll() {
+    if (S.busy) return;
+    S.busy = true;
+    listOnce(true).then(function (docs) {
+      S.docs = docs;
+      setStatus(true);
+      el('lastSync').textContent = TIME_FMT.format(new Date());
+      render();
+    }).catch(function () {
+      setStatus(false);
+    }).then(function () { S.busy = false; });
+  }
+
+  /* ---------------- العرض ---------------- */
+
+  function render() {
+    var today = dayKey(Date.now());
+    S.lastDay = today;
+
+    var byDay = {}, order = [];
+    S.docs.forEach(function (d) {
+      var ts = Number(d.ts) || 0;
+      if (!ts) return;
+      var k = dayKey(ts);
+      if (!byDay[k]) { byDay[k] = { key: k, total: 0, count: 0, items: [] }; order.push(k); }
+      byDay[k].items.push(d);
+      byDay[k].count++;
+      byDay[k].total += parseAmount(d.amount);
+    });
+    order.sort().reverse();
+
+    var t = byDay[today] || { total: 0, count: 0, items: [] };
+    el('todayTotal').innerHTML = money(t.total) + '<small>ج.م</small>';
+    el('todayCount').textContent = t.count;
+    el('todayHeadNote').textContent = t.count ? t.count + ' عملية' : '';
+
+    var items = t.items.slice().sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    if (!items.length) {
+      el('todayList').innerHTML = '<li class="empty">لسه مفيش تحويلات النهاردة.<br>أول ما حد يحوّل على فودافون كاش، السطر بيظهر هنا لوحده.</li>';
+    } else {
+      el('todayList').innerHTML = items.map(function (d) {
+        var amt = parseAmount(d.amount);
+        var review = !(amt > 0);
+        var sub = [];
+        if (d.sender) sub.push('من ' + esc(d.sender));
+        if (review && d.raw) sub.push(esc(String(d.raw).slice(0, 120)));
+        return '<li class="row' + (review ? ' row--review' : '') + '">' +
+          '<span class="row__time">' + esc(TIME_FMT.format(new Date(Number(d.ts)))) + '</span>' +
+          '<span class="row__main">' +
+            '<span class="row__amt">' + (review ? '—' : money(amt) + ' ج.م') + '</span>' +
+            (sub.length ? '<span class="row__sub">' + sub.join(' · ') + '</span>' : '') +
+          '</span>' +
+          (review ? '<span class="tag">محتاج مراجعة</span>' : '') +
+        '</li>';
+      }).join('');
+    }
+
+    var reviews = items.filter(function (d) { return !(parseAmount(d.amount) > 0); });
+    el('reviewBox').hidden = !reviews.length;
+    if (reviews.length) {
+      el('reviewText').textContent = reviews.length + ' رسالة وصلت بس المبلغ مش مقروء فيها. اتسجلت زي ما هي في اللستة فوق عشان تراجعها بنفسك.';
+    }
+
+    var past = order.filter(function (k) { return k !== today; }).slice(0, 30);
+    if (!past.length) {
+      el('histList').innerHTML = '<li class="empty">أول يوم يخلص هتلاقي مجموع هنا.</li>';
+    } else {
+      el('histList').innerHTML = past.map(function (k) {
+        var g = byDay[k];
+        return '<li><span class="d">' + esc(DAYLBL_FMT.format(new Date(k + 'T12:00:00'))) + '</span>' +
+          '<span class="n">' + g.count + ' عملية</span>' +
+          '<span class="t">' + money(g.total) + ' ج.م</span></li>';
+      }).join('');
+    }
+  }
+
+  /* ---------------- التشغيل ---------------- */
+
+  function showGate(msg) {
+    el('dash').hidden = true;
+    el('gate').hidden = false;
+    var e = el('loginErr');
+    if (msg) { e.textContent = msg; e.hidden = false; } else { e.hidden = true; }
+    if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  }
+
+  function showDash() {
+    el('gate').hidden = true;
+    el('dash').hidden = false;
+    el('whoami').textContent = (S.auth && S.auth.email) || '';
+    setStatus(false);
+    poll();
+    if (S.timer) clearInterval(S.timer);
+    S.timer = setInterval(function () {
+      if (document.hidden) return;
+      poll();
+      if (dayKey(Date.now()) !== S.lastDay) render();
+    }, POLL_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) poll();
+    });
+  }
+
+  el('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = el('loginBtn'), err = el('loginErr');
+    var email = String(el('em').value || '').trim();
+    var pass = String(el('pw').value || '');
+    if (!email || !pass) { err.textContent = 'اكتب الإيميل والباسورد.'; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = 'بيدخل…';
+    err.hidden = true;
+    signIn(email, pass).then(function (a) {
+      if (String(a.email || '').toLowerCase() !== CFG.ownerEmail) {
+        saveAuth(null);
+        throw new Error('الحساب ده مش حساب المالك.');
+      }
+      S.auth = a;
+      el('pw').value = '';
+      showDash();
+    }).catch(function (e) {
+      err.textContent = e.message || 'مش قادرين ندخلك.';
+      err.hidden = false;
+    }).then(function () {
+      btn.disabled = false; btn.textContent = 'دخول';
+    });
+  });
+
+  el('logoutBtn').addEventListener('click', function () {
+    saveAuth(null);
+    S.auth = null;
+    S.docs = [];
+    showGate();
+  });
+
+  var saved = loadAuth();
+  if (saved) {
+    S.auth = saved;
+    if (String(saved.email || '').toLowerCase() !== CFG.ownerEmail) {
+      saveAuth(null); showGate();
+    } else {
+      showDash();
+    }
+  } else {
+    showGate();
+  }
+})();
+</script>
+</body>
+</html>

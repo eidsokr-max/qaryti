@@ -97,6 +97,21 @@ service cloud.firestore {
       allow read, update, delete: if owner();
     }
 
+    // دخل المحل (عداد فودافون كاش) — الموبايل بيكتب بمفتاح سري، والقراءة للمالك بس.
+    // ملاحظة: قيمة المفتاح الحقيقية متسجلة في Firebase Console بس (Firestore → Rules).
+    // النسخة اللي هنا فيها علامة مكان المفتاح، فلو نشرتها زي ما هي الكتابة من الموبايل هتترفض.
+    match /income/{doc} {
+      allow read, update, delete: if owner();
+      allow create: if only(['key','amount','sender','raw','ts','src'])
+        && d().key is string && d().key == 'ضع-المفتاح-السري-هنا'
+        && str('raw', 500)
+        && num('ts')
+        && d().ts > request.time.toMillis() - 172800000
+        && d().ts < request.time.toMillis() + 86400000
+        && (!('amount' in d()) || (d().amount is string && d().amount.size() <= 20 && d().amount.matches('^[0-9٠-٩.,]*$')))
+        && opt('sender', 24) && opt('src', 12);
+    }
+
     // باقي المجموعات (أسعار، مصروفات، أدوار، سجل التعديلات) للمالك بس
     match /{col}/{doc} {
       allow read, write: if owner();
