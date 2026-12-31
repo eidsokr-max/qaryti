@@ -146,6 +146,10 @@ a{color:var(--green-700)}
 .hist .n{font-size:12.5px;color:var(--muted)}
 .hist .t{font-weight:800;color:var(--green-800);font-variant-numeric:tabular-nums;direction:ltr}
 
+.setup{padding:16px 18px}
+.setup p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.setup h3{font-size:14px;margin:16px 0 6px;color:var(--green-900)}
+.pre{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#0B3225;color:#E7F1EA;font-size:12.5px;line-height:1.65;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:auto}
 .foot{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted currentColor}
 </style>
@@ -213,6 +217,15 @@ a{color:var(--green-700)}
     <div class="card">
       <div class="card__head"><h2>سجل الأيام</h2><span>آخر ٣٠ يوم</span></div>
       <ul class="hist" id="histList"></ul>
+    </div>
+
+    <div class="card" id="setupCard">
+      <div class="card__head"><h2>ربط الموبايل</h2><span>مرة واحدة — MacroDroid</span></div>
+      <div class="setup">
+        <p>الموبايل اللي فيه خط فودافون كاش هو اللي بيبعت الدخل هنا. لو الماكرو مش متظبط عليه، مفيش سطر جديد هيظهر.</p>
+        <button class="btn btn--sm" type="button" id="setupBtn" style="background:var(--green-800);color:#fff">اظهر التعليمات</button>
+        <div id="setupOut" hidden></div>
+      </div>
     </div>
 
     <div class="foot">
@@ -517,6 +530,63 @@ a{color:var(--green-700)}
       err.hidden = false;
     }).then(function () {
       btn.disabled = false; btn.textContent = 'دخول';
+    });
+  });
+
+  /* ------------- تعليمات ربط الموبايل (للمالك بس) ------------- */
+
+  function setupBody(key) {
+    return '{"fields":{' +
+      '"key":{"stringValue":"' + key + '"},' +
+      '"amount":{"stringValue":"{v=amount}"},' +
+      '"sender":{"stringValue":"{sms_number}"},' +
+      '"raw":{"stringValue":"{v=sms_clean}"},' +
+      '"ts":{"integerValue":"{system_time_ms}"},' +
+      '"src":{"stringValue":"sms"}}}';
+  }
+
+  function drawSetup(key) {
+    var out = el('setupOut');
+    if (!key) {
+      out.innerHTML = '<p>مفتاح الربط مش متظبط. قول لـInstinct يظبطه.</p>';
+      out.hidden = false;
+      return;
+    }
+    var url = fbBase() + '/' + COLL + '?key=' + encodeURIComponent(CFG.apiKey);
+    out.innerHTML =
+      '<h3>١) الماكرو: Trigger</h3>' +
+      '<p>SMS Received — وفيه شرط Contains: مبلغ</p>' +
+      '<h3>٢) Text Manipulation (تنضيف النص)</h3>' +
+      '<p>Replace all على {sms_message} — النمط <span dir="ltr">[\"\r\n\t]</span> — بمسافة — في متغير <b>sms_clean</b></p>' +
+      '<h3>٣) Text Manipulation (قراءة المبلغ)</h3>' +
+      '<p>Extract text من {sms_message} — Group 1 — في متغير <b>amount</b></p>' +
+      '<div class="pre">' + esc('مبلغ[^0-9٠-٩]{0,8}([0-9٠-٩][0-9٠-٩.,]*)') + '</div>' +
+      '<h3>٤) HTTP Request</h3>' +
+      '<p>Method: <b>POST</b> — Content type: <b>application/json</b></p>' +
+      '<div class="pre">' + esc(url) + '</div>' +
+      '<p>Body (الصقه زي ما هو):</p>' +
+      '<div class="pre">' + esc(setupBody(key)) + '</div>' +
+      '<p>لو ظهر 200 في «HTTP return code» يبقى تمام. لو 403 يبقى المفتاح غلط أو الموبايل مش مظبط الساعة.</p>';
+    out.hidden = false;
+  }
+
+  var setupKey = null, setupLoaded = false;
+
+  el('setupBtn').addEventListener('click', function () {
+    var out = el('setupOut');
+    if (setupLoaded) { out.hidden = !out.hidden ? true : false; if (!out.hidden) drawSetup(setupKey); return; }
+    out.hidden = false;
+    out.innerHTML = '<p>بنقرا الإعدادات…</p>';
+    token().then(function (t) {
+      return fetch(fbBase() + '/incomeSetup/main', { headers: { Authorization: 'Bearer ' + t } });
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      setupKey = j ? String(fromFS(j).key || '') : '';
+      setupLoaded = true;
+      drawSetup(setupKey);
+    }).catch(function () {
+      out.innerHTML = '<p>مش قادرين نقرا الإعدادات دلوقتي.</p>';
     });
   });
 
