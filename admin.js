@@ -349,7 +349,7 @@
     var raw = String(p == null ? '' : p);
     var dg = raw.replace(/[^\d]/g, '');
     if (dg.length < 7) return raw;
-    var head = dg.slice(0, 4);
+    var head = dg.slice(0, 3);
     var tail = dg.slice(-2);
     var n = dg.length - 6;
     if (n < 3) n = 3;
